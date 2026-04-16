@@ -1,0 +1,255 @@
+            <!-- ========== 视图：表情动态配置页 ========== -->
+            <div id="view-biaoqing" class="hidden max-w-7xl mx-auto flex flex-col gap-4">
+                <!-- 子标签页导航 -->
+                <div class="sticky top-0 z-20 flex items-center p-3 gap-3" style="background: #ffffff; border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; box-shadow: var(--shadow-card);">
+                    <button onclick="bqSwitchTab('avatar')" class="bq-tab-btn active" data-bq-tab="avatar">形象生成</button>
+                    <button onclick="bqSwitchTab('sticker')" class="bq-tab-btn" data-bq-tab="sticker">表情包生成</button>
+                    <button onclick="bqSwitchTab('gif')" class="bq-tab-btn" data-bq-tab="gif">GIF 动图</button>
+                    <div class="flex-1"></div>
+                    <span class="text-xs" style="color: #a39e98;">推荐流程：形象生成 → 表情包 → GIF 动图</span>
+                </div>
+
+                <!-- ===== 子面板：形象生成 ===== -->
+                <div id="bq-panel-avatar" class="notion-card p-6">
+                    <!-- 1. 上传照片 + 参考图区域 -->
+                    <div class="mb-6">
+                        <div class="flex items-start gap-4">
+                            <!-- 左侧：上传真人照片（主图） -->
+                            <div>
+                                <div class="font-bold mb-3" style="color: rgba(0,0,0,0.95);">上传照片</div>
+                                <div class="text-xs mb-2" style="color: #a39e98;">真人照片（主图）</div>
+                                <div id="bq-avatar-upload" class="bq-upload-zone w-[200px] h-[200px]" onclick="document.getElementById('bq-avatar-file').click()" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="event.preventDefault();this.classList.remove('dragover');bqHandleDrop(event,'avatar')">
+                                    <i class="fa-solid fa-cloud-arrow-up text-2xl mb-2" style="color: #a39e98;"></i>
+                                    <span class="text-sm" style="color: #615d59;">点击或拖拽上传照片</span>
+                                    <span class="text-xs mt-1" style="color: #a39e98;">JPG / PNG</span>
+                                </div>
+                                <input type="file" id="bq-avatar-file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="bqOnAvatarUpload(event)">
+                                <div class="mt-3">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <div class="text-xs font-medium" style="color: #615d59;">真人补充图</div>
+                                        <span class="text-[11px]" style="color: #a39e98;">补充人物外貌特征</span>
+                                    </div>
+                                    <div id="bq-avatar-identity-container" class="flex gap-2 flex-wrap"></div>
+                                    <input type="file" id="bq-avatar-identity-file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="bqOnIdentityImageUpload(event)">
+                                    <div class="text-[11px] mt-2" style="color: #a39e98;">建议上传 2-4 张：正脸 + 侧脸 + 不同表情（无遮挡、少滤镜）</div>
+                                </div>
+                            </div>
+
+                            <!-- 中间：加号按钮 -->
+                            <div class="flex items-center justify-center" style="padding-top:140px">
+                                <button onclick="bqAddReferenceImage()" class="w-8 h-8 rounded-full flex items-center justify-center transition text-lg" style="background: transparent; border: 1px solid rgba(0,0,0,0.1); color: #a39e98;" onmouseover="this.style.background='#f6f5f4';this.style.color='#615d59'" onmouseout="this.style.background='transparent';this.style.color='#a39e98'" title="添加参考图">
+                                    <i class="fa-solid fa-plus"></i>
+                                </button>
+                            </div>
+
+                            <!-- 右侧：参考图区域 -->
+                            <div>
+                                <div class="font-bold mb-3" style="color: rgba(0,0,0,0.95);">参考图</div>
+                                <div class="text-xs mb-2" style="color: #a39e98;">副图参考：服装、配饰、宠物、道具等元素</div>
+                                <div id="bq-avatar-references-container" class="flex flex-wrap gap-3 max-w-[480px]"></div>
+                            </div>
+                        </div>
+                        <div id="bq-avatar-results-mini" class="flex gap-2 flex-wrap mt-4"></div>
+                    </div>
+
+                    <!-- 2. 自定义提示词 -->
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="font-bold" style="color: rgba(0,0,0,0.95);">自定义提示词 <span class="text-xs font-normal" style="color: #a39e98;">（选填）</span></div>
+                        <button id="bq-avatar-analyze-btn" type="button" onclick="bqAnalyzeAvatarIdentity()" class="text-xs px-3 py-1 rounded transition" style="border: 1px solid rgba(9,127,232,0.3); color: #097fe8; background: #f2f9ff;" onmouseover="this.style.background='#e0f0ff'" onmouseout="this.style.background='#f2f9ff'">AI识别外貌</button>
+                    </div>
+                    <textarea id="bq-avatar-custom-prompt" class="w-full p-3 text-sm h-16 resize-none transition mb-5" style="background: #f6f5f4; border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; outline: none; color: rgba(0,0,0,0.95);" onfocus="this.style.borderColor='#0075de'" onblur="this.style.borderColor='rgba(0,0,0,0.1)'" placeholder="如：戴眼镜，短发，穿红色衣服……"></textarea>
+
+                    <hr style="border: none; border-top: 1px solid rgba(0,0,0,0.1); margin-bottom: 20px;">
+
+                    <!-- 3. 生成数量 + 生图模型 -->
+                    <div class="flex flex-wrap items-end gap-8 mb-6">
+                        <div>
+                            <div class="font-bold mb-3" style="color: rgba(0,0,0,0.95);">生成数量</div>
+                            <div class="flex gap-2" id="bq-avatar-count-btns">
+                                <button onclick="bqSelectAvatarCount(1, this)" data-count="1" class="bq-cnt-btn px-5 py-1.5 rounded-md text-sm font-bold transition" style="border: 2px solid #0075de; color: #0075de; background: #f2f9ff;">1 张</button>
+                                <button onclick="bqSelectAvatarCount(2, this)" data-count="2" class="bq-cnt-btn px-5 py-1.5 rounded-md text-sm font-medium transition" style="border: 2px solid rgba(0,0,0,0.1); color: #615d59; background: transparent;" onmouseover="this.style.borderColor='#0075de';this.style.color='#0075de'" onmouseout="this.style.borderColor='rgba(0,0,0,0.1)';this.style.color='#615d59'">2 张</button>
+                                <button onclick="bqSelectAvatarCount(4, this)" data-count="4" class="bq-cnt-btn px-5 py-1.5 rounded-md text-sm font-medium transition" style="border: 2px solid rgba(0,0,0,0.1); color: #615d59; background: transparent;" onmouseover="this.style.borderColor='#0075de';this.style.color='#0075de'" onmouseout="this.style.borderColor='rgba(0,0,0,0.1)';this.style.color='#615d59'">4 张</button>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="font-bold mb-3" style="color: rgba(0,0,0,0.95);">生图模型</div>
+                            <div class="relative inline-block">
+                                <button type="button" onclick="bqToggleModelMenu('avatar', event)" class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm transition" style="background: #f6f5f4; border: 1px solid rgba(0,0,0,0.1); color: #615d59;" onmouseover="this.style.borderColor='#0075de';this.style.background='#ffffff'" onmouseout="this.style.borderColor='rgba(0,0,0,0.1)';this.style.background='#f6f5f4'">
+                                    <i class="fa-solid fa-sparkles text-xs" style="color: #0075de;"></i>
+                                    <span id="bq-avatar-model-label">Gemini-3.1-Flash</span>
+                                    <i class="fa-solid fa-chevron-down text-[10px]" style="color: #a39e98;"></i>
+                                </button>
+                                <div id="bq-avatar-model-menu" class="hidden absolute left-0 top-full mt-2 w-56 p-2 z-20" style="background: #ffffff; border: 1px solid rgba(0,0,0,0.1); border-radius: 12px; box-shadow: var(--shadow-card);"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. 选择风格 -->
+                    <div class="font-bold mb-3" style="color: rgba(0,0,0,0.95);">选择风格</div>
+                    <div class="flex gap-3 flex-wrap mb-6" id="bq-avatar-style-cards">
+                        <div class="bq-emotion-card w-[88px]" onclick="bqSelectAvatarStyle('cartoon', this)">
+                            <div class="h-[68px] overflow-hidden rounded-t-[10px]"><img src="/static/images/emojis/styles/cartoon.png" class="w-full h-full object-cover" draggable="false"></div>
+                            <div class="text-center text-xs py-1.5 font-medium" style="background: #ffffff; color: #615d59; border-top: 1px solid rgba(0,0,0,0.08);">卡通</div>
+                        </div>
+                        <div class="bq-emotion-card w-[88px]" onclick="bqSelectAvatarStyle('comic', this)">
+                            <div class="h-[68px] overflow-hidden rounded-t-[10px]"><img src="/static/images/emojis/styles/comic.png" class="w-full h-full object-cover" draggable="false"></div>
+                            <div class="text-center text-xs py-1.5 font-medium" style="background: #ffffff; color: #615d59; border-top: 1px solid rgba(0,0,0,0.08);">漫画</div>
+                        </div>
+                        <div class="bq-emotion-card w-[88px]" onclick="bqSelectAvatarStyle('threeD', this)">
+                            <div class="h-[68px] overflow-hidden rounded-t-[10px]"><img src="/static/images/emojis/styles/threeD.png" class="w-full h-full object-cover" draggable="false"></div>
+                            <div class="text-center text-xs py-1.5 font-medium" style="background: #ffffff; color: #615d59; border-top: 1px solid rgba(0,0,0,0.08);">3D</div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-center gap-3">
+                        <button onclick="bqResetAvatarEditor()" class="text-base font-bold px-6 py-3 rounded-lg transition" style="background: #ffffff; color: #615d59; border: 1px solid rgba(0,0,0,0.1); box-shadow: var(--shadow-card);" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background='#ffffff'">重置编辑</button>
+                        <button onclick="bqStartAvatarGeneration()" class="text-white text-base font-bold px-20 py-3 rounded-lg transition" style="background: #0075de; border: none; box-shadow: var(--shadow-card);" onmouseover="this.style.background='#005bab'" onmouseout="this.style.background='#0075de'">开始生成形象</button>
+                    </div>
+                    <div id="bq-avatar-inprogress" class="hidden mt-5">
+                        <div class="font-bold mb-3" style="color: rgba(0,0,0,0.95);">生成结果</div>
+                        <div id="bq-avatar-inprogress-grid" class="grid grid-cols-4 gap-3"></div>
+                    </div>
+                </div>
+
+                <!-- ===== 子面板：表情包生成 ===== -->
+                <div id="bq-panel-sticker" class="hidden notion-card p-6">
+                    <div class="flex gap-6 mb-6">
+                        <div>
+                            <div class="font-bold mb-3" style="color: rgba(0,0,0,0.95);">形象图片</div>
+                            <div id="bq-sticker-upload" class="bq-upload-zone w-[160px] h-[160px]" onclick="document.getElementById('bq-sticker-file').click()" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="event.preventDefault();this.classList.remove('dragover');bqHandleDrop(event,'sticker')">
+                                <i class="fa-solid fa-image text-2xl mb-2" style="color: #a39e98;"></i>
+                                <span class="text-xs" style="color: #615d59;">上传或拖拽形象图片</span>
+                            </div>
+                            <input type="file" id="bq-sticker-file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="bqOnStickerUpload(event)">
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="font-bold" style="color: rgba(0,0,0,0.95);">选择表情</div>
+                                <div class="flex gap-1 flex-wrap" id="bq-emotion-category-filters">
+                                    <button onclick="bqFilterEmotionCategory('all')" class="filter-btn active text-xs" data-cat="all">全部</button>
+                                    <button onclick="bqFilterEmotionCategory('happy')" class="filter-btn text-xs" data-cat="happy">开心</button>
+                                    <button onclick="bqFilterEmotionCategory('love')" class="filter-btn text-xs" data-cat="love">爱意</button>
+                                    <button onclick="bqFilterEmotionCategory('idea')" class="filter-btn text-xs" data-cat="idea">灵感</button>
+                                    <button onclick="bqFilterEmotionCategory('mood')" class="filter-btn text-xs" data-cat="mood">情绪</button>
+                                    <button onclick="bqFilterEmotionCategory('fun')" class="filter-btn text-xs" data-cat="fun">趣味</button>
+                                </div>
+                                <div class="flex-1"></div>
+                                <button onclick="bqSelectAllEmotions()" class="text-xs transition" style="color: #0075de;" onmouseover="this.style.color='#005bab'" onmouseout="this.style.color='#0075de'">全选</button>
+                                <button onclick="bqDeselectAllEmotions()" class="text-xs transition" style="color: #a39e98;" onmouseover="this.style.color='#615d59'" onmouseout="this.style.color='#a39e98'">取消全选</button>
+                            </div>
+                            <div class="flex items-center gap-2 mb-3">
+                                <input id="bq-emotion-name-input" type="text" placeholder="输入多个名称，支持逗号/顿号/分号/换行，如：赞1，花痴星星眼" class="h-8 w-full max-w-[420px] px-3 text-xs" style="border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; outline: none; color: rgba(0,0,0,0.95); background: #f6f5f4;" onfocus="this.style.borderColor='#0075de'" onblur="this.style.borderColor='rgba(0,0,0,0.1)'" onkeydown="if(event.key==='Enter'){event.preventDefault();bqSelectEmotionByName();}">
+                                <button type="button" onclick="bqSelectEmotionByName()" class="h-8 px-3 text-xs rounded-lg transition" style="color: #097fe8; background: #f2f9ff; border: 1px solid rgba(9,127,232,0.3);" onmouseover="this.style.background='#e0f0ff'" onmouseout="this.style.background='#f2f9ff'">按名称选择</button>
+                            </div>
+                            <div id="bq-emotion-grid" class="grid grid-cols-6 gap-2 max-h-[420px] overflow-y-auto pr-1" style="scrollbar-width:thin;"></div>
+                            <div class="flex items-center justify-between mt-3">
+                                <span id="bq-emotion-selection-info" class="text-xs" style="color: #a39e98;">已选 0 个表情</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr style="border: none; border-top: 1px solid rgba(0,0,0,0.1); margin-bottom: 20px;">
+                    <div class="flex flex-wrap items-end gap-8 mb-6">
+                        <div>
+                            <div class="font-bold mb-3" style="color: rgba(0,0,0,0.95);">每个表情生成数量</div>
+                            <div class="flex gap-2" id="bq-sticker-count-btns">
+                                <button onclick="bqSelectStickerCount(1, this)" data-count="1" class="bq-cnt-btn px-5 py-1.5 rounded-md text-sm font-bold transition" style="border: 2px solid #0075de; color: #0075de; background: #f2f9ff;">1 张</button>
+                                <button onclick="bqSelectStickerCount(2, this)" data-count="2" class="bq-cnt-btn px-5 py-1.5 rounded-md text-sm font-medium transition" style="border: 2px solid rgba(0,0,0,0.1); color: #615d59; background: transparent;" onmouseover="this.style.borderColor='#0075de';this.style.color='#0075de'" onmouseout="this.style.borderColor='rgba(0,0,0,0.1)';this.style.color='#615d59'">2 张</button>
+                                <button onclick="bqSelectStickerCount(4, this)" data-count="4" class="bq-cnt-btn px-5 py-1.5 rounded-md text-sm font-medium transition" style="border: 2px solid rgba(0,0,0,0.1); color: #615d59; background: transparent;" onmouseover="this.style.borderColor='#0075de';this.style.color='#0075de'" onmouseout="this.style.borderColor='rgba(0,0,0,0.1)';this.style.color='#615d59'">4 张</button>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="font-bold mb-3" style="color: rgba(0,0,0,0.95);">生图模型</div>
+                            <div class="relative inline-block">
+                                <button type="button" onclick="bqToggleModelMenu('sticker', event)" class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm transition" style="background: #f6f5f4; border: 1px solid rgba(0,0,0,0.1); color: #615d59;" onmouseover="this.style.borderColor='#0075de';this.style.background='#ffffff'" onmouseout="this.style.borderColor='rgba(0,0,0,0.1)';this.style.background='#f6f5f4'">
+                                    <i class="fa-solid fa-sparkles text-xs" style="color: #0075de;"></i>
+                                    <span id="bq-sticker-model-label">Gemini-3.1-Flash</span>
+                                    <i class="fa-solid fa-chevron-down text-[10px]" style="color: #a39e98;"></i>
+                                </button>
+                                <div id="bq-sticker-model-menu" class="hidden absolute left-0 top-full mt-2 w-56 p-2 z-20" style="background: #ffffff; border: 1px solid rgba(0,0,0,0.1); border-radius: 12px; box-shadow: var(--shadow-card);"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-center">
+                        <button onclick="bqStartStickerGeneration()" class="text-white text-base font-bold px-20 py-3 rounded-lg transition" style="background: #0075de; border: none; box-shadow: var(--shadow-card);" onmouseover="this.style.background='#005bab'" onmouseout="this.style.background='#0075de'">开始生成表情包</button>
+                    </div>
+                    <div id="bq-sticker-inprogress" class="hidden mt-5">
+                        <div id="bq-sticker-inprogress-grid" class="flex flex-col gap-4"></div>
+                    </div>
+                </div>
+
+                <!-- ===== 子面板：GIF 动图 ===== -->
+                <div id="bq-panel-gif" class="hidden notion-card p-6">
+                    <div class="mb-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="font-bold" style="color: rgba(0,0,0,0.95);">动画配置卡片</div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="document.getElementById('bq-gif-file').click()" class="text-xs px-3 py-1.5 rounded transition" style="border: 1px solid rgba(0,0,0,0.1); color: #615d59; background: transparent;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background='transparent'">上传贴图</button>
+                                <button type="button" onclick="bqAddGifConfigItem()" class="text-xs px-3 py-1.5 rounded transition" style="border: 1px solid rgba(9,127,232,0.3); color: #097fe8; background: #f2f9ff;" onmouseover="this.style.background='#e0f0ff'" onmouseout="this.style.background='#f2f9ff'">新增配置</button>
+                                <button type="button" onclick="bqClearGifBatchItems()" class="text-xs px-3 py-1.5 rounded transition" style="border: 1px solid rgba(0,0,0,0.1); color: #a39e98; background: transparent;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background='transparent'">清空全部</button>
+                            </div>
+                        </div>
+                        <input type="file" id="bq-gif-file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="bqOnGifUpload(event)">
+                        <div class="text-[11px] mb-3" id="bq-gif-batch-info" style="color: #a39e98;">当前未导入批量图片</div>
+                        <div id="bq-gif-batch-grid" class="hidden"></div>
+                        <div class="mt-3 flex justify-center">
+                            <button type="button" onclick="bqAddGifConfigItem()" class="w-7 h-7 rounded-full flex items-center justify-center transition" style="border: 1px solid rgba(0,0,0,0.1); color: #a39e98;" onmouseover="this.style.borderColor='#0075de';this.style.color='#0075de';this.style.background='#f2f9ff'" onmouseout="this.style.borderColor='rgba(0,0,0,0.1)';this.style.color='#a39e98';this.style.background='transparent'" title="添加动画配置">
+                                <i class="fa-solid fa-plus text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <hr style="border: none; border-top: 1px solid rgba(0,0,0,0.1); margin-bottom: 20px;">
+                    <div class="flex flex-wrap items-end gap-8 mb-6">
+                        <div>
+                            <div class="font-bold mb-3" style="color: rgba(0,0,0,0.95);">生成数量</div>
+                            <div class="flex gap-2" id="bq-gif-count-btns">
+                                <button onclick="bqSelectGifCount(1, this)" data-count="1" class="bq-cnt-btn px-5 py-1.5 rounded-md text-sm font-bold transition" style="border: 2px solid #0075de; color: #0075de; background: #f2f9ff;">1 张</button>
+                                <button onclick="bqSelectGifCount(2, this)" data-count="2" class="bq-cnt-btn px-5 py-1.5 rounded-md text-sm font-medium transition" style="border: 2px solid rgba(0,0,0,0.1); color: #615d59; background: transparent;" onmouseover="this.style.borderColor='#0075de';this.style.color='#0075de'" onmouseout="this.style.borderColor='rgba(0,0,0,0.1)';this.style.color='#615d59'">2 张</button>
+                                <button onclick="bqSelectGifCount(4, this)" data-count="4" class="bq-cnt-btn px-5 py-1.5 rounded-md text-sm font-medium transition" style="border: 2px solid rgba(0,0,0,0.1); color: #615d59; background: transparent;" onmouseover="this.style.borderColor='#0075de';this.style.color='#0075de'" onmouseout="this.style.borderColor='rgba(0,0,0,0.1)';this.style.color='#615d59'">4 张</button>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="font-bold mb-3" style="color: rgba(0,0,0,0.95);">生图模型</div>
+                            <div class="relative inline-block">
+                                <button type="button" onclick="bqToggleModelMenu('gif', event)" class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm transition" style="background: #f6f5f4; border: 1px solid rgba(0,0,0,0.1); color: #615d59;" onmouseover="this.style.borderColor='#0075de';this.style.background='#ffffff'" onmouseout="this.style.borderColor='rgba(0,0,0,0.1)';this.style.background='#f6f5f4'">
+                                    <i class="fa-solid fa-sparkles text-xs" style="color: #0075de;"></i>
+                                    <span id="bq-gif-model-label">Gemini-3.1-Flash</span>
+                                    <i class="fa-solid fa-chevron-down text-[10px]" style="color: #a39e98;"></i>
+                                </button>
+                                <div id="bq-gif-model-menu" class="hidden absolute left-0 top-full mt-2 w-56 p-2 z-20" style="background: #ffffff; border: 1px solid rgba(0,0,0,0.1); border-radius: 12px; box-shadow: var(--shadow-card);"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-center">
+                        <button onclick="bqStartGifGeneration()" class="text-white text-base font-bold px-20 py-3 rounded-lg transition" style="background: #0075de; border: none; box-shadow: var(--shadow-card);" onmouseover="this.style.background='#005bab'" onmouseout="this.style.background='#0075de'">开始生成 GIF</button>
+                    </div>
+                    <div id="bq-gif-inprogress" class="hidden mt-5">
+                        <div id="bq-gif-inprogress-grid" class="flex flex-col gap-4"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== 视图：表情动态生成进度 ========== -->
+            <div id="view-bq-progress" class="hidden max-w-7xl mx-auto flex flex-col gap-4">
+                <div class="notion-card p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-lg font-bold" style="color: rgba(0,0,0,0.95);">【任务<span id="bq-task-num-display">01</span>生成进度】</h2>
+                        <button onclick="showView('view-biaoqing')" class="text-sm transition" style="color: #a39e98;" onmouseover="this.style.color='rgba(0,0,0,0.95)'" onmouseout="this.style.color='#a39e98'">返回</button>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="flex-1 h-2 rounded-full overflow-hidden" style="background: #f6f5f4;">
+                            <div id="bq-prog-bar" class="h-full transition-all" style="width:0%; background: #0075de; border-radius: 9999px;"></div>
+                        </div>
+                        <span id="bq-prog-text" class="text-sm font-bold" style="color: #0075de;">0%</span>
+                    </div>
+                </div>
+                <div id="bq-prog-container" class="flex flex-col gap-6 pb-20"></div>
+            </div>
+            <div class="fixed bottom-0 left-0 right-0 backdrop-blur-sm px-8 py-3 flex items-center justify-between z-20" id="bq-bottom-bar" style="display:none; background: rgba(255,255,255,0.95); border-top: 1px solid rgba(0,0,0,0.1);">
+                <span id="bq-batch-stats" class="text-xs" style="color: #a39e98;"></span>
+                <button onclick="bqBatchDownload()" class="text-white text-sm font-medium px-6 py-2 rounded-lg transition flex items-center gap-2" style="background: #0075de; box-shadow: var(--shadow-card);" onmouseover="this.style.background='#005bab'" onmouseout="this.style.background='#0075de'">
+                    <i class="fa-solid fa-download"></i>批量下载
+                </button>
+            </div>

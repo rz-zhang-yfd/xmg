@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小美工来喽</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+    --color-bg: #ffffff;
+    --color-bg-alt: #f6f5f4;
+    --color-text-primary: rgba(0,0,0,0.95);
+    --color-text-secondary: #615d59;
+    --color-text-muted: #a39e98;
+    --color-accent: #0075de;
+    --color-accent-hover: #005bab;
+    --color-accent-active: #005bab;
+    --color-border: rgba(0,0,0,0.1);
+    --color-badge-bg: #f2f9ff;
+    --color-badge-text: #097fe8;
+    --shadow-card: rgba(0,0,0,0.04) 0px 4px 18px, rgba(0,0,0,0.027) 0px 2.025px 7.84688px, rgba(0,0,0,0.02) 0px 0.8px 2.925px, rgba(0,0,0,0.01) 0px 0.175px 1.04062px;
+    --shadow-deep: rgba(0,0,0,0.01) 0px 1px 3px, rgba(0,0,0,0.02) 0px 3px 7px, rgba(0,0,0,0.02) 0px 7px 15px, rgba(0,0,0,0.04) 0px 14px 28px, rgba(0,0,0,0.05) 0px 23px 52px;
+}
+
+* { box-sizing: border-box; }
+body {
+    background-color: #ffffff;
+    font-family: 'Inter', -apple-system, system-ui, 'Segoe UI', Helvetica, Arial, sans-serif;
+    color: var(--color-text-primary);
+}
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+@keyframes arrow-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
+.landing-arrow { animation: arrow-nudge 1.4s ease-in-out infinite; }
+.fade-enter { animation: fadeIn 0.3s ease-in-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.task-row { position: relative; }
+
+/* IP tag name label: truncate by default, scroll on hover */
+.ip-name-bar { height: 14px; }
+.ip-name-label { text-overflow: ellipsis; overflow: hidden; transition: none; }
+.ip-tag-thumb:hover .ip-name-label { overflow: visible; animation: ip-name-scroll 2.2s ease-in-out 0.25s infinite; }
+@keyframes ip-name-scroll {
+    0%, 25%  { transform: translateX(0); }
+    75%, 100% { transform: translateX(min(0px, calc(48px - 100%))); }
+}
+/* Split-column IP menu: left text rows */
+.jc-ip-row { transition: background-color 0.1s; }
+.jc-ip-row.ip-hovered { background-color: #eff6ff; }
+.jc-ip-row.ip-selected { background-color: #dbeafe; }
+.jc-ip-row.ip-hovered.ip-selected { background-color: #bfdbfe; }
+/* Split-column IP menu: right image cells */
+.jc-ip-img-cell { transition: border-color 0.1s, box-shadow 0.1s; }
+.jc-ip-img-cell.ip-hovered { border-color: #93c5fd !important; }
+.jc-ip-img-cell.ip-selected { border-color: #3b82f6 !important; box-shadow: 0 0 0 1px rgba(59,130,246,0.18); }
+.jc-ip-img-cell.ip-hovered.ip-selected { border-color: #2563eb !important; }
+/* Scrollbar styling for menu columns */
+.jc-text-col::-webkit-scrollbar, .jc-img-col::-webkit-scrollbar { width: 4px; }
+.jc-text-col::-webkit-scrollbar-thumb, .jc-img-col::-webkit-scrollbar-thumb { background: #e5e7eb; border-radius: 2px; }
+.jc-text-col::-webkit-scrollbar-track, .jc-img-col::-webkit-scrollbar-track { background: transparent; }
+
+/* Badge 样式（总任务按钮上的红点数量）*/
+.task-badge {
+    position: absolute;
+    bottom: -4px;
+    right: -4px;
+    background: #ef4444;
+    color: #fff;
+    border-radius: 9999px;
+    min-width: 16px;
+    height: 16px;
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    pointer-events: none;
+}
+
+/* Settings tree */
+.setting-tree-toggle { width: 16px; text-align: center; color: #6b7280; font-size: 12px; }
+.setting-level-1, .setting-level-2, .setting-level-3 {
+    border-radius: 10px;
+    transition: background-color 0.15s, color 0.15s;
+}
+.setting-level-1:hover, .setting-level-2:hover, .setting-level-3:hover { background: #eff6ff; }
+.setting-level-3.active { background: #3b82f6; color: #fff; }
+.setting-path-tag {
+    border: 1px solid #dbeafe;
+    background: #f0f7ff;
+    color: #1d4ed8;
+    border-radius: 999px;
+    font-size: 12px;
+    padding: 4px 10px;
+    white-space: nowrap;
+}
+.setting-image-card { position: relative; border: 1px solid #e5e7eb; border-radius: 14px; overflow: hidden; background: #fff; }
+.setting-image-card.selected { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2); }
+.setting-gallery-item.selected { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2); }
+.settings-draggable-card { transition: opacity 0.15s, transform 0.15s; cursor: grab; }
+.settings-draggable-card:active { cursor: grabbing; }
+.settings-draggable-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+.drag-placeholder { background: white; box-shadow: inset 0 0 0 2px rgba(59, 130, 246, 0.4); }
+
+/* Settings zoom modal */
+#settingsImageZoomContainer {
+    position: relative; width: 100%; height: 100%; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+}
+#settingsImageZoomImg { max-width: none; max-height: none; cursor: grab; user-select: none; transition: filter 0.1s ease-out; }
+#settingsImageZoomImg:active { cursor: grabbing; }
+#settingsImageZoomModal { backdrop-filter: blur(4px); }
+
+/* Filter / pill badge buttons */
+.filter-btn {
+    padding: 4px 8px;
+    border-radius: 9999px;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.125px;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.filter-btn.active {
+    background: var(--color-badge-bg);
+    border-color: rgba(9,127,232,0.25);
+    color: var(--color-badge-text);
+}
+.filter-btn:hover:not(.active) {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+}
+
+/* Settings nav */
+.settings-nav-item {
+    display: block;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    border: 1px solid transparent;
+    background: transparent;
+    transition: border-color 0.15s, background 0.15s;
+    text-align: center;
+    width: 100%;
+}
+.settings-nav-item:hover { background: var(--color-bg-alt); border-color: var(--color-border); }
+.settings-nav-item.active { border-color: var(--color-border); background: var(--color-bg); font-weight: 600; color: var(--color-text-primary); }
+.settings-nav-section-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    padding: 4px 0 6px 0;
+    border-bottom: 1px solid var(--color-border);
+    margin-bottom: 6px;
+}
+
+/* Notion-style card */
+.notion-card {
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    box-shadow: var(--shadow-card);
+}
+
+/* Primary button */
+.btn-primary {
+    background: var(--color-accent);
+    color: #ffffff;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 8px 16px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+}
+.btn-primary:hover { background: var(--color-accent-hover); }
+.btn-primary:active { transform: scale(0.96); background: var(--color-accent-active); }
+
+/* Secondary button */
+.btn-secondary {
+    background: rgba(0,0,0,0.05);
+    color: var(--color-text-primary);
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+}
+.btn-secondary:hover { background: rgba(0,0,0,0.08); }
+.btn-secondary:active { transform: scale(0.96); }
+
+/* Header */
+header {
+    background: var(--color-bg) !important;
+    border-bottom: 1px solid var(--color-border) !important;
+}
+
+/* Sidebar */
+#main-navbar {
+    background: var(--color-bg) !important;
+    border-right: 1px solid var(--color-border) !important;
+}
+
+/* Textarea / input */
+textarea, input[type="text"] {
+    font-family: 'Inter', -apple-system, system-ui, sans-serif;
+    color: var(--color-text-primary);
+}
+
+/* Navbar links */
+.nav-link { color: #615d59; font-weight: 500; }
+.nav-link:not(.nav-active):hover { background: #f6f5f4; }
+.nav-active { background: #f97316 !important; color: #ffffff !important; font-weight: 600 !important; }
+.nav-active:hover { background: #ea6c00 !important; }
+
+/* Dropdown menus */
+.dropdown-menu, .tl-dropdown-menu {
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    box-shadow: var(--shadow-card);
+}
+
+/* 表情动态 fan stack effect */
+.biaoqing-fan-wrapper {
+    position: relative;
+    display: inline-block;
+    overflow: visible;
+    cursor: pointer;
+}
+.biaoqing-fan-cards {
+    position: absolute;
+    bottom: calc(100% - 85px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 86px;
+    height: 0;
+    overflow: visible;
+    pointer-events: none;
+    z-index: 20;
+}
+.biaoqing-fan-card {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    bottom: 0;
+    left: 0;
+    transform-origin: bottom center;
+    transform: translateY(0) scale(0.95);
+    opacity: 0;
+    transition: transform 0.48s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.48s ease, opacity 0.3s ease;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.14);
+    z-index: calc(5 - var(--fi));
+}
+.biaoqing-fan-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.biaoqing-fan-wrapper:hover .biaoqing-fan-cards {
+    pointer-events: auto;
+}
+.biaoqing-fan-wrapper:hover .biaoqing-fan-card {
+    opacity: 1;
+    transform: translateX(calc((var(--fi) - 1) * 14px + var(--fx, 0px))) translateY(calc((var(--fi) + 1) * -85px)) rotate(calc((var(--fi) - 1) * 8deg));
+    box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+}
+.biaoqing-fan-label {
+    background: #0075de;
+    color: #ffffff;
+    border: none;
+    border-radius: 9999px;
+    padding: 10px 24px;
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    display: block;
+    font-family: inherit;
+    transition: background 0.15s, transform 0.1s;
+}
+.biaoqing-fan-wrapper:hover .biaoqing-fan-label {
+    background: #f97316;
+}
+.biaoqing-fan-wrapper:active .biaoqing-fan-label {
+    transform: scale(0.97);
+    background: #f97316;
+}
+
+/* 教材插画 fan stack effect */
+.jiaocai-fan-wrapper {
+    position: relative;
+    display: inline-block;
+    overflow: visible;
+    cursor: pointer;
+}
+.jiaocai-fan-cards {
+    position: absolute;
+    bottom: calc(100% - 85px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 86px;
+    height: 0;
+    overflow: visible;
+    pointer-events: none;
+    z-index: 20;
+}
+.jiaocai-fan-card {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    bottom: 0;
+    left: 0;
+    transform-origin: bottom center;
+    transform: translateY(0) scale(0.95);
+    opacity: 0;
+    transition: transform 0.48s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.48s ease, opacity 0.3s ease;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.14);
+    z-index: calc(5 - var(--fi));
+}
+.jiaocai-fan-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.jiaocai-fan-wrapper:hover .jiaocai-fan-cards {
+    pointer-events: auto;
+}
+.jiaocai-fan-wrapper:hover .jiaocai-fan-card {
+    opacity: 1;
+    transform: translateX(calc((var(--fi) - 1.5) * 14px + var(--fx, 0px))) translateY(calc((var(--fi) + 1) * -85px)) rotate(calc((var(--fi) - 1.5) * 8deg));
+    box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+}
+.jiaocai-fan-label {
+    background: #0075de;
+    color: #ffffff;
+    border: none;
+    border-radius: 9999px;
+    padding: 10px 16px;
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    display: block;
+    text-align: center;
+    font-family: inherit;
+    transition: background 0.15s, transform 0.1s;
+}
+.jiaocai-fan-wrapper:hover .jiaocai-fan-label {
+    background: #f97316;
+}
+.jiaocai-fan-wrapper:active .jiaocai-fan-label {
+    transform: scale(0.97);
+    background: #f97316;
+}
+
+/* 百变小猿 fan stack effect */
+.xiaoyuan-fan-wrapper {
+    position: relative;
+    display: inline-block;
+    overflow: visible;
+    cursor: pointer;
+}
+.xiaoyuan-fan-cards {
+    position: absolute;
+    bottom: calc(100% - 85px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 86px;
+    height: 0;
+    overflow: visible;
+    pointer-events: none;
+    z-index: 20;
+}
+.xiaoyuan-fan-card {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    bottom: 0;
+    left: 0;
+    transform-origin: bottom center;
+    transform: translateY(0) scale(0.95);
+    opacity: 0;
+    transition: transform 0.48s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.48s ease, opacity 0.3s ease;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.14);
+    z-index: calc(5 - var(--fi));
+}
+.xiaoyuan-fan-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.xiaoyuan-fan-wrapper:hover .xiaoyuan-fan-cards {
+    pointer-events: auto;
+}
+.xiaoyuan-fan-wrapper:hover .xiaoyuan-fan-card {
+    opacity: 1;
+    transform: translateX(calc((var(--fi) - 1.5) * 14px + var(--fx, 0px))) translateY(calc((var(--fi) + 1) * -85px)) rotate(calc((var(--fi) - 1.5) * 8deg));
+    box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+}
+.xiaoyuan-fan-label {
+    background: #0075de;
+    color: #ffffff;
+    border: none;
+    border-radius: 9999px;
+    padding: 10px 16px;
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    display: block;
+    text-align: center;
+    font-family: inherit;
+    transition: background 0.15s, transform 0.1s;
+}
+.xiaoyuan-fan-wrapper:hover .xiaoyuan-fan-label {
+    background: #f97316;
+}
+.xiaoyuan-fan-wrapper:active .xiaoyuan-fan-label {
+    transform: scale(0.97);
+    background: #f97316;
+}
+
+/* 更多功能 GIF hover */
+.gengduo-wrapper {
+    position: relative;
+    display: inline-block;
+}
+.gengduo-gif {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    width: 110px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    z-index: 20;
+}
+.gengduo-gif img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+.gengduo-wrapper:hover .gengduo-gif {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* ── AI 解析弹框紫色主题（百变小猿 AI 润色） ── */
+#aiParsePopup[data-theme="purple"] { border-color: #d8b4fe; }
+#aiParsePopup[data-theme="purple"] .ai-popup-header { background: linear-gradient(to right, #faf5ff, #f3e8ff); border-color: #e9d5ff; }
+#aiParsePopup[data-theme="purple"] .ai-popup-icon { color: #a855f7; }
+#aiParsePopup[data-theme="purple"] #ai-parse-popup-title { color: #9333ea; }
+#aiParsePopup[data-theme="purple"] #aiParseLoading { color: #c084fc; }
+#aiParsePopup[data-theme="purple"] #aiParseAdoptBtn { background-color: #a855f7; }
+#aiParsePopup[data-theme="purple"] #aiParseAdoptBtn:hover { background-color: #9333ea; }
+
+/* ── 拖拽上传高亮 ───────────────────────────────────────────────────────── */
+[data-drop-zone] {
+    transition: outline 0.1s, background-color 0.1s;
+    border-radius: 6px;
+}
+[data-drop-zone].jc-drag-over {
+    outline: 2px dashed #0075de;
+    outline-offset: 3px;
+    background-color: rgba(0, 117, 222, 0.04) !important;
+    position: relative;
+}
+[data-drop-zone].jc-drag-over::after {
+    content: '松开上传';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: #0075de;
+    background: rgba(255,255,255,0.55);
+    border-radius: 6px;
+    pointer-events: none;
+    z-index: 10;
+}
+/* === 表情动态模块样式 === */
+.bq-tab-btn {
+    padding: 6px 18px; border-radius: 20px; border: 1.5px solid #E8E8E8;
+    background: #fff; font-size: 13px; color: #374151; cursor: pointer;
+    font-weight: 500; transition: all 0.15s;
+}
+.bq-tab-btn.active { background: #4A6CF7; border-color: #4A6CF7; color: #fff; }
+.bq-tab-btn:hover:not(.active) { border-color: #4A6CF7; color: #4A6CF7; }
+.bq-emotion-card {
+    width: 100px; border-radius: 12px; overflow: visible; cursor: pointer;
+    border: 2px solid transparent; transition: all 0.15s; background: #fff;
+}
+.bq-emotion-card:hover { border-color: #93c5fd; box-shadow: 0 2px 8px rgba(59,130,246,0.1); }
+.bq-emotion-card.selected { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.2); }
+.bq-upload-zone {
+    border: 2px dashed #d1d5db; border-radius: 12px; background: #f9fafb;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; transition: all 0.15s; min-height: 160px;
+}
+.bq-upload-zone:hover { border-color: #93c5fd; background: #eff6ff; }
+.bq-upload-zone.dragover { border-color: #3b82f6; background: #dbeafe; border-width: 2px; }
+.bq-upload-zone.has-image { border-style: solid; border-color: #e5e7eb; background: #fff; }
+.bq-result-card {
+    border-radius: 12px; overflow: hidden; border: 1px solid #e5e7eb;
+    background: #fff; transition: all 0.15s; position: relative;
+}
+.bq-result-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+.bq-result-actions {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.4); display: none; align-items: center;
+    justify-content: center; gap: 8px; border-radius: 12px;
+    pointer-events: none;
+}
+.bq-result-actions > * { pointer-events: auto; }
+.bq-result-card:hover .bq-result-actions,
+.bq-loading-slot:hover .bq-result-actions,
+.group:hover .bq-result-actions { display: flex; }
+.bq-emotion-prompt-pop {
+    position: fixed; z-index: 9999;
+    width: 220px; max-height: 170px; overflow-y: auto;
+    background: rgba(17, 24, 39, 0.94); color: #fff;
+    border-radius: 10px; padding: 8px 10px;
+    font-size: 11px; line-height: 1.45;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+    scrollbar-width: thin;
+}
+.bq-loading-slot {
+    aspect-ratio: 1; border-radius: 12px; background: #f3f4f6; border: 1px solid #e5e7eb;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+}
+.bq-loading-slot .bq-shimmer {
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.6) 50%, transparent 100%);
+    animation: bqShimmer 1.5s infinite;
+}
+@keyframes bqShimmer { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }
+.bq-loading-slot.done .bq-shimmer { display: none; }
+.bq-loading-slot.done {
+    border-color: #d1d5db; background: #fff;
+    display: block;
+}
+.bq-loading-slot.done > img {
+    width: 100%; height: 100%; object-fit: contain; display: block;
+}
+.bq-loading-slot.done > .bq-result-actions {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+}
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden font-sans" style="color: rgba(0,0,0,0.95); background: #ffffff;">
+    <!-- Navbar pull handle (always visible) -->
+    <div id="navbar-handle" class="invisible fixed left-0 z-30 flex items-center cursor-pointer" style="top: 88px; transition: left 0.2s, opacity 0.2s;">
+        <div class="w-14 h-32 rounded-r-xl flex items-center justify-center transition-colors duration-150" style="background: #0075de; box-shadow: 4px 0 8px rgba(0,117,222,0.18);">
+            <span id="handle-icon" class="text-white font-bold text-3xl leading-none select-none">+</span>
+        </div>
+    </div>
+
+    <aside id="main-navbar" class="invisible fixed left-0 top-16 w-52 flex flex-col z-20 transition-transform duration-200 -translate-x-full" style="background: #ffffff; border: 1px solid rgba(0,0,0,0.1); border-top: none; border-radius: 0 0 12px 0;">
+        <nav class="py-5 flex flex-col gap-2 px-4">
+            <a href="#" data-view="view-input" onclick="goToView('view-input')" class="nav-link px-4 py-3 rounded-full text-base transition text-center">教材插画</a>
+            <a href="#" data-view="view-xiaoyuan" onclick="goToView('view-xiaoyuan')" class="nav-link px-4 py-3 rounded-full text-base transition text-center">百变小猿</a>
+            <a href="#" data-view="view-biaoqing" onclick="goToView('view-biaoqing')" class="nav-link px-4 py-3 rounded-full text-base transition text-center">表情动态</a>
+        </nav>
+    </aside>
+
+    <div class="flex-1 flex flex-col relative w-full h-full">
+        <header class="h-16 flex items-center px-6 shrink-0 z-10 relative" style="background: #ffffff; border-bottom: 1px solid rgba(0,0,0,0.1);">
+            <!-- Left: title -->
+            <div class="flex-1 flex items-center">
+                <h1 id="header-title" class="cursor-pointer transition flex items-center gap-2" style="font-size: 20px; font-weight: 300; letter-spacing: -0.25px; color: rgba(0,0,0,0.95); visibility: hidden;" onclick="showView('view-landing')" onmouseover="this.style.color='#0075de'" onmouseout="this.style.color='rgba(0,0,0,0.95)'"><img src="/static/artistcoming.svg" alt="" style="height: 32px; width: auto;">小美工来喽</h1>
+            </div>
+            <!-- Center: nav buttons -->
+            <div class="flex items-center">
+                <div class="flex p-1 gap-1 rounded" style="background: #f6f5f4; border: 1px solid rgba(0,0,0,0.08);">
+                    <button onclick="goToTaskList()" class="relative px-4 py-1 rounded transition" style="font-size: 14px; font-weight: 500; color: #615d59; background: transparent;" onmouseover="this.style.background='#ffffff';this.style.boxShadow='var(--shadow-card)'" onmouseout="this.style.background='transparent';this.style.boxShadow='none'">任务<span id="taskBadge" class="task-badge hidden">0</span></button>
+                    <button onclick="showView('view-gallery')" class="px-4 py-1 rounded transition" style="font-size: 14px; font-weight: 500; color: #615d59; background: transparent;" onmouseover="this.style.background='#ffffff';this.style.boxShadow='var(--shadow-card)'" onmouseout="this.style.background='transparent';this.style.boxShadow='none'">图库</button>
+                    <button onclick="openSettingsModal()" class="px-4 py-1 rounded transition" style="font-size: 14px; font-weight: 500; color: #615d59; background: transparent;" onmouseover="this.style.background='#ffffff';this.style.boxShadow='var(--shadow-card)'" onmouseout="this.style.background='transparent';this.style.boxShadow='none'">设置</button>
+                </div>
+            </div>
+            <!-- Right: 设定 (账号) -->
+            <div class="flex-1 flex items-center justify-end gap-3">
+                <span id="header-user-email" class="text-xs truncate" style="max-width: 140px; color: #a39e98;"></span>
+                <button id="header-auth-btn" onclick="openProfileModal()" class="px-4 py-1 transition" style="font-size: 14px; font-weight: 500; color: #ffffff; background: #f97316; border: 1px solid transparent; border-radius: 10px;" onmouseover="this.style.background='#ea6c00'" onmouseout="this.style.background='#f97316'">登录</button>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-6 relative no-scrollbar">
+
+            <!-- 视图：首页 -->
+            <div id="view-landing" class="max-w-7xl mx-auto flex flex-row items-center justify-center gap-24" style="min-height: calc(100vh - 112px);">
+                <!-- Left: title + subtitle -->
+                <div class="flex flex-col" style="transform: translateX(-100px) translateY(-30px);">
+                    <img src="/static/artistcoming.svg" alt="小美工来喽" style="height: 200px; width: auto; margin-bottom: 16px;">
+                    <h1 class="mb-2" style="font-size: 80px; font-weight: 700; line-height: 1.0; letter-spacing: -1.5px; color: rgba(0,0,0,0.95);">小美工来喽</h1>
+                    <p style="font-size: 20px; font-weight: 400; color: #a39e98; display: flex; align-items: center; gap: 10px; margin-top: 16px;">选择一个工作台开始创作<svg class="landing-arrow" width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;"><path d="M5 14h18M17 7l6 7-6 7" stroke="#a39e98" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
+                </div>
+                <!-- Divider: rotated line -->
+                <div style="width: 1px; height: 700px; background: rgba(0,0,0,0.12); transform: rotate(45deg); flex-shrink: 0;"></div>
+                <!-- Right: buttons stacked vertically -->
+                <div class="flex flex-col gap-3 items-stretch" style="transform: translateY(75px); z-index: 20; position: relative;">
+                    <div class="jiaocai-fan-wrapper" onclick="showView('view-input')" style="margin-left: 120px; margin-right: -120px;">
+                        <div class="jiaocai-fan-cards">
+                            <div class="jiaocai-fan-card" style="--fi: 0; --fx: 20px;"><img src="/static/images/textbook/ui_assets/dropdown_icons/textbook_style_lineart_icon.jpg" alt="线图"></div>
+                            <div class="jiaocai-fan-card" style="--fi: 1; --fx: 5px"><img src="/static/images/textbook/ui_assets/dropdown_icons/textbook_style_picturebook_icon.jpg" alt="绘本"></div>
+                            <div class="jiaocai-fan-card" style="--fi: 2;"><img src="/static/images/textbook/ui_assets/dropdown_icons/textbook_style_realistic_icon.jpg" alt="写实"></div>
+                            <div class="jiaocai-fan-card" style="--fi: 3;"><img src="/static/images/textbook/ui_assets/dropdown_icons/textbook_style_realscene_icon.jpg" alt="实景"></div>
+                        </div>
+                        <div class="jiaocai-fan-label">教材插画</div>
+                    </div>
+                    <div class="xiaoyuan-fan-wrapper" onclick="showView('view-xiaoyuan')" style="margin-left: 60px; margin-right: -60px;">
+                        <div class="xiaoyuan-fan-cards">
+                            <div class="xiaoyuan-fan-card" style="--fi: 0; --fx: 20px;"><img src="/static/images/versatile_ape/ui_assets/ui_style_lineart.jpg" alt="线图"></div>
+                            <div class="xiaoyuan-fan-card" style="--fi: 1; --fx: 5px"><img src="/static/images/versatile_ape/ui_assets/ui_style_picture_book.jpg" alt="绘本"></div>
+                            <div class="xiaoyuan-fan-card" style="--fi: 2;"><img src="/static/images/versatile_ape/ui_assets/ui_style_flat.jpg" alt="扁平"></div>
+                            <div class="xiaoyuan-fan-card" style="--fi: 3; --fx: 5px"><img src="/static/images/versatile_ape/ui_assets/ui_style_3d.jpg" alt="3D"></div>
+                            <div class="xiaoyuan-fan-card" style="--fi: 4; --fx: 20px"><img src="/static/images/versatile_ape/ui_assets/ui_style_thickpaint.jpg" alt="厚涂"></div>
+                        </div>
+                        <div class="xiaoyuan-fan-label">百变小猿</div>
+                    </div>
+                    <div class="biaoqing-fan-wrapper" onclick="showView('view-biaoqing')">
+                        <div class="biaoqing-fan-cards">
+                            <div class="biaoqing-fan-card" style="--fi: 0; --fx: 10px;"><img src="/static/卡通风格.jpg" alt="卡通风格"></div>
+                            <div class="biaoqing-fan-card" style="--fi: 1;"><img src="/static/漫画风格.jpg" alt="漫画风格"></div>
+                            <div class="biaoqing-fan-card" style="--fi: 2;"><img src="/static/3D风格.jpg" alt="3D"></div>
+                        </div>
+                        <div class="biaoqing-fan-label" style="text-align: center; padding: 10px 16px;">表情动态</div>
+                    </div>
+                    <div class="flex flex-col gap-4 mt-4 mb-4 items-start">
+                        <div style="width: 15px; height: 15px; border-radius: 50%; background: #0075de; opacity: 0.6; margin-left: 40px;"></div>
+                        <div style="width: 15px; height: 15px; border-radius: 50%; background: #0075de; opacity: 0.4; margin-left: 10px;"></div>
+                        <div style="width: 15px; height: 15px; border-radius: 50%; background: #0075de; opacity: 0.2; margin-left: -20px;"></div>
+                    </div>
+                    <div class="gengduo-wrapper" style="margin-left: -160px; margin-right: 160px;">
+                        <div class="gengduo-gif">
+                            <img src="/static/applause.gif" alt="applause">
+                        </div>
+                        <button disabled style="background: rgba(0,0,0,0.05); color: rgba(0,0,0,0.95); border: none; border-radius: 9999px; padding: 10px 16px; font-size: 15px; font-weight: 600; cursor: default; text-align: center; margin-left: -10px;">更多功能 敬请期待</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-input" class="hidden max-w-7xl mx-auto flex flex-col gap-4">
+                <div class="sticky top-0 z-10 flex items-center py-3" style="backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); background: rgba(255,255,255,0.72); border-radius: 14px; margin-bottom: 4px; padding-left: 8px; padding-right: 8px; box-shadow: 0 2px 16px rgba(0,0,0,0.06), 0 1px 4px rgba(0,0,0,0.04);">
+                    <div class="flex-1 font-bold pl-8 text-xl" style="color: rgba(0,0,0,0.95);">教材插画</div>
+                    <div class="flex items-center gap-2">
+                    <button onclick="createNewTask()" class="text-white text-sm font-medium px-4 py-2 rounded transition" style="background: #0075de; box-shadow: var(--shadow-card);" onmouseover="this.style.background='#005bab'" onmouseout="this.style.background='#0075de'">
+                        新建任务
+                    </button>
+                    <div class="relative" id="jc-draft-menu-wrap">
+                        <button id="draftBtnTrigger" onclick="toggleDraftMenu(event)" class="text-sm font-medium px-4 py-2 rounded transition" style="background: #ffffff; border: 1px solid rgba(0,0,0,0.1); color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background='#ffffff'">
+                            草稿箱
+                        </button>
+                        <div id="draftMenu" class="hidden absolute top-full right-0 mt-2 rounded-lg z-40 w-[300px] p-3" style="background: #ffffff; border: 1px solid rgba(0,0,0,0.1); box-shadow: var(--shadow-card);">
+                            <div id="draftList" class="max-h-[300px] overflow-y-auto">
+                                <div class="text-xs p-2 text-center" style="color: #a39e98;">暂无草稿</div>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+
+                <div id="jc-main-card" class="notion-card p-6 flex flex-col gap-4">
+                    <div id="emptyTip" class="flex justify-center items-center h-40">
+                        <div class="text-center" style="color: #a39e98;">
+                            <i class="fa-solid fa-file-import text-3xl mb-2 block"></i>
+                            <p class="text-sm">点击「新建任务」开始创建，或点击现有需求开始编辑</p>
+                        </div>
+                    </div>
+                    <!-- ── 石墨批量导入 ────────────────────────────────────────── -->
+                    <div id="shimo-import-wrap" class="relative">
+                        <!-- 导入行：[w-12][flex-1: URL输入 + 提取按钮][w-520px: token toggle] -->
+                        <div class="flex gap-6 items-center">
+                            <div class="shrink-0 w-12"></div>
+                            <div class="flex-1 flex items-center gap-2">
+                                <input id="shimo-url-input" type="text"
+                                    class="flex-1 px-3 py-2 text-sm rounded-lg transition"
+                                    style="border:1px solid rgba(0,0,0,0.1);background:#f6f5f4;color:rgba(0,0,0,0.95);outline:none;font-family:inherit;"
+                                    placeholder="请填写石墨表格链接"
+                                    onfocus="this.style.borderColor='#0075de'" onblur="this.style.borderColor='rgba(0,0,0,0.1)'"
+                                    onkeydown="if(event.key==='Enter')shimoImport()">
+                                <button id="shimo-import-btn" onclick="shimoImport()"
+                                    class="text-white text-sm font-semibold px-4 py-2 rounded-lg transition"
+                                    style="background:#0075de;border:1px solid transparent;white-space:nowrap;flex-shrink:0;"
+                                    onmouseover="this.style.background='#005bab'" onmouseout="this.style.background='#0075de'">
+                                    一键提取需求
+                                </button>
+                            </div>
+                            <div class="shrink-0 flex items-center justify-end" style="width:520px;">
+                                <button id="shimo-token-toggle-btn" onclick="shimoToggleDrawer()"
+                                    class="w-8 h-8 flex items-center justify-center rounded-lg transition"
+                                    style="border:1px solid rgba(0,0,0,0.1);background:#ffffff;color:#615d59;flex-shrink:0;"
+                                    title="配置石墨 Token"
+                                    onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background='#ffffff'">
+                                    <i id="shimo-token-toggle-icon" class="fa-solid fa-chevron-left" style="font-size:10px;"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <!-- Token 抽屉（右侧滑入浮层） -->
+                        <div id="shimo-token-drawer"
+                            style="position:absolute;top:calc(100% + 6px);right:0;z-index:30;width:300px;
+                                   background:#ffffff;border:1px solid rgba(0,0,0,0.1);border-radius:10px;
+                                   box-shadow:rgba(0,0,0,0.04) 0px 4px 18px,rgba(0,0,0,0.027) 0px 2px 8px;
+                                   padding:12px 14px;transform:translateX(12px);opacity:0;pointer-events:none;
+                                   transition:transform 0.22s ease,opacity 0.18s ease;">
+                            <input id="shimo-token-input" type="password"
+                                class="w-full rounded-lg transition"
+                                style="padding:8px 12px;font-size:13px;border:1px solid rgba(0,0,0,0.1);background:#f6f5f4;color:rgba(0,0,0,0.95);outline:none;font-family:inherit;"
+                                placeholder="请输入您的石墨 Token"
+                                onfocus="this.style.borderColor='#0075de'" onblur="this.style.borderColor='rgba(0,0,0,0.1)'"
+                                oninput="shimoSaveToken(this.value)">
+                            <p style="font-size:11px;color:#a39e98;margin-top:8px;line-height:1.6;">
+                                如何生成？石墨 → 设置 → API 令牌 → 生成只读权限 Token
+                            </p>
+                        </div>
+                    </div>
+                    <!-- 分隔线 -->
+                    <div style="height:1px;background:rgba(0,0,0,0.08);"></div>
+                    <div id="task1ButtonsRow" class="hidden flex gap-6 -mb-2">
+                        <div class="shrink-0 w-12"></div>
+                        <div class="flex-1 flex items-center justify-end">
+                            <button id="jc-batch-ai-parse-btn" class="hidden text-[11px] px-2 py-0.5 rounded-full text-white transition shadow items-center gap-1" style="background: #0075de;" onmouseover="this.style.background='#005bab'" onmouseout="this.style.background='#0075de'" onclick="batchJcAiParse(this)" title="批量 AI 解析所有需求">
+                                <i class="fa-solid fa-wand-magic-sparkles text-[10px]"></i> 批量解析
+                            </button>
+                        </div>
+                        <div class="flex gap-3 w-[520px] shrink-0">
+                            <div class="flex-1"></div>
+                            <div class="flex-1 flex items-center justify-start gap-1.5">
+                                <button onclick="copyCharacterToAll(getFirstRowId())" class="w-8 h-8 rounded-lg flex items-center justify-center transition" style="background: #ffffff; border: 1px solid rgba(0,0,0,0.1); color: #a39e98; box-shadow: var(--shadow-card);" onmouseover="this.style.color='#0075de';this.style.borderColor='rgba(0,117,222,0.3)'" onmouseout="this.style.color='#a39e98';this.style.borderColor='rgba(0,0,0,0.1)'" title="复制人设参考到所有需求">
+                                    <i class="fa-regular fa-copy text-sm"></i>
+                                </button>
+                                <button onclick="deleteCharacterAll()" class="w-8 h-8 rounded-lg flex items-center justify-center transition" style="background: #ffffff; border: 1px solid rgba(0,0,0,0.1); color: #a39e98; box-shadow: var(--shadow-card);" onmouseover="this.style.color='#dd5b00';this.style.borderColor='rgba(221,91,0,0.3)'" onmouseout="this.style.color='#a39e98';this.style.borderColor='rgba(0,0,0,0.1)'" title="清空所有需求的人设参考">
+                                    <i class="fa-solid fa-xmark text-sm"></i>
+                                </button>
+                            </div>
+                            <div class="flex-1 flex items-center justify-start gap-1.5">
+                                <button onclick="copyStyleToAll(getFirstRowId())" class="w-8 h-8 rounded-lg flex items-center justify-center transition" style="background: #ffffff; border: 1px solid rgba(0,0,0,0.1); color: #a39e98; box-shadow: var(--shadow-card);" onmouseover="this.style.color='#0075de';this.style.borderColor='rgba(0,117,222,0.3)'" onmouseout="this.style.color='#a39e98';this.style.borderColor='rgba(0,0,0,0.1)'" title="复制风格参考到所有需求">
+                                    <i class="fa-regular fa-copy text-sm"></i>
+                                </button>
+                                <button onclick="deleteStyleAll()" class="w-8 h-8 rounded-lg flex items-center justify-center transition" style="background: #ffffff; border: 1px solid rgba(0,0,0,0.1); color: #a39e98; box-shadow: var(--shadow-card);" onmouseover="this.style.color='#dd5b00';this.style.borderColor='rgba(221,91,0,0.3)'" onmouseout="this.style.color='#a39e98';this.style.borderColor='rgba(0,0,0,0.1)'" title="清空所有需求的风格参考">
+                                    <i class="fa-solid fa-xmark text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="taskContainer" class="flex flex-col gap-4"></div>
+                </div>
+            </div>
+
+            <!-- 视图：图库页 -->
+            <div id="view-gallery" class="hidden max-w-7xl mx-auto flex flex-col gap-4">
+                <div class="rounded-xl" style="background: #ffffff; border: 1px solid rgba(0,0,0,0.1); box-shadow: var(--shadow-card);">
+                    <div class="flex items-center px-5 py-2" style="border-bottom: 1px solid rgba(0,0,0,0.1);">
+                        <div class="ml-auto flex items-center gap-2">
+                            <input type="file" id="gallery-upload-input" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple class="hidden" onchange="handleGalleryUpload(this)">
+                            <button id="gallery-batch-delete-btn" onclick="openBatchDeleteGalleryModal()" title="删除所选" class="hidden items-center justify-center w-8 h-8 transition" style="color: #ffffff; background: #dd5b00; border-radius: 9999px; opacity: 0.4; cursor: default;" onmouseover="if(!this.disabled)this.style.background='#b84e00'" onmouseout="if(!this.disabled)this.style.background='#dd5b00'"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                            <button id="gallery-batch-download-btn" onclick="openBatchDownloadGalleryModal()" title="下载所选" class="hidden items-center justify-center w-8 h-8 transition" style="color: #ffffff; background: #0075de; border-radius: 9999px; opacity: 0.4; cursor: default;" onmouseover="if(!this.disabled)this.style.background='#005bab'" onmouseout="if(!this.disabled)this.style.background='#0075de'"><i class="fa-solid fa-download text-xs"></i></button>
+                            <button id="gallery-select-btn" onclick="toggleGallerySelectMode()" class="flex items-center px-3 h-8 transition text-xs font-medium" style="color: #615d59; background: rgba(0,0,0,0.05); border-radius: 9999px;" onmouseover="this.style.background='rgba(0,0,0,0.08)'" onmouseout="if(!window._isGallerySelectMode)this.style.background='rgba(0,0,0,0.05)'"><span id="gallery-select-btn-label">多选</span></button>
+                            <button onclick="document.getElementById('gallery-upload-input').click()" title="上传图片" class="flex items-center justify-center w-8 h-8 transition" style="color: #ffffff; background: #0075de; border-radius: 9999px;" onmouseover="this.style.background='#005bab'" onmouseout="this.style.background='#0075de'"><i class="fa-solid fa-upload text-xs"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- 统一图库内容 -->
+                    <div id="tab-unified" class="gallery-tab-content p-5">
+                        <div class="flex items-center justify-end gap-2 mb-4 flex-wrap">
+                            <!-- 类型筛选 -->
+                            <div class="flex items-center gap-[4px]">
+                                <button class="filter-btn active" onclick="setGalleryFilter(this, 'all')">全部</button>
+                                <button class="filter-btn" onclick="setGalleryFilter(this, 'uploaded')">已上传图片</button>
+                                <button class="filter-btn" onclick="setGalleryFilter(this, 'generated')">已生成图片</button>
+                            </div>
+                            <div style="width: 1px; height: 20px; background: rgba(0,0,0,0.15);"></div>
+                            <!-- 来源筛选（新增） -->
+                            <div class="flex items-center gap-[4px]">
+                                <button id="source-all-btn" class="filter-btn active" onclick="setGallerySourceFilter(this, 'all')">全部来源</button>
+                                <button id="source-jiaocai-btn" class="filter-btn" onclick="setGallerySourceFilter(this, 'jiaocai')">教材插画</button>
+                                <button id="source-xiaoyuan-btn" class="filter-btn" onclick="setGallerySourceFilter(this, 'xiaoyuan')">百变小猿</button>
+                                <button id="source-biaoqing-btn" class="filter-btn" onclick="setGallerySourceFilter(this, 'biaoqing')">表情动态</button>
+                            </div>
+                            <div style="width: 1px; height: 20px; background: rgba(0,0,0,0.15);"></div>
+                            <!-- IP / 风格筛选 -->
+                            <div class="flex items-center gap-[4px]">
+                                <button id="ip-all-btn-unified" class="filter-btn active" onclick="clearGalleryIpFilters('unified')">全部</button>
+                                <div class="relative" id="renshe-dropdown-gallery">
+                                    <button id="renshe-btn-unified" class="filter-btn flex items-center gap-1" onclick="toggleGalleryDropdown('renshe-dropdown-gallery')">
+                                        人设参考 <span class="text-[10px]">▼</span>
+                                    </button>
+                                    <div class="dropdown-menu absolute left-0 top-full mt-1 hidden w-36 z-50">
+                                        <label class="flex items-center gap-2 px-4 py-2 cursor-pointer transition" style="font-size: 13px; color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''">
+                                            <input type="checkbox" class="renshe-checkbox" value="低年级思思" style="accent-color: #0075de;" onchange="applyJiaocaiCharFilter()"> 低年级思思
+                                        </label>
+                                        <label class="flex items-center gap-2 px-4 py-2 cursor-pointer transition" style="font-size: 13px; color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''">
+                                            <input type="checkbox" class="renshe-checkbox" value="低年级小天" style="accent-color: #0075de;" onchange="applyJiaocaiCharFilter()"> 低年级小天
+                                        </label>
+                                        <label class="flex items-center gap-2 px-4 py-2 cursor-pointer transition" style="font-size: 13px; color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''">
+                                            <input type="checkbox" class="renshe-checkbox" value="高年级思思" style="accent-color: #0075de;" onchange="applyJiaocaiCharFilter()"> 高年级思思
+                                        </label>
+                                        <label class="flex items-center gap-2 px-4 py-2 cursor-pointer transition" style="font-size: 13px; color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''">
+                                            <input type="checkbox" class="renshe-checkbox" value="高年级小天" style="accent-color: #0075de;" onchange="applyJiaocaiCharFilter()"> 高年级小天
+                                        </label>
+                                        <label class="flex items-center gap-2 px-4 py-2 cursor-pointer transition" style="font-size: 13px; color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''">
+                                            <input type="checkbox" class="renshe-checkbox" value="小猿" style="accent-color: #0075de;" onchange="applyJiaocaiCharFilter()"> 小猿
+                                        </label>
+                                        <label class="flex items-center gap-2 px-4 py-2 cursor-pointer transition" style="font-size: 13px; color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''">
+                                            <input type="checkbox" class="renshe-checkbox" value="小猿(实景版)" style="accent-color: #0075de;" onchange="applyJiaocaiCharFilter()"> 小猿(实景版)
+                                        </label>
+                                        <label class="flex items-center gap-2 px-4 py-2 cursor-pointer transition" style="font-size: 13px; color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''">
+                                            <input type="checkbox" class="renshe-checkbox" value="思思妈妈" style="accent-color: #0075de;" onchange="applyJiaocaiCharFilter()"> 思思妈妈
+                                        </label>
+                                        <label class="flex items-center gap-2 px-4 py-2 cursor-pointer transition" style="font-size: 13px; color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''">
+                                            <input type="checkbox" class="renshe-checkbox" value="思思爸爸" style="accent-color: #0075de;" onchange="applyJiaocaiCharFilter()"> 思思爸爸
+                                        </label>
+                                        <label class="flex items-center gap-2 px-4 py-2 cursor-pointer transition" style="font-size: 13px; color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''">
+                                            <input type="checkbox" class="renshe-checkbox" value="小天妈妈" style="accent-color: #0075de;" onchange="applyJiaocaiCharFilter()"> 小天妈妈
+                                        </label>
+                                        <label class="flex items-center gap-2 px-4 py-2 cursor-pointer transition" style="font-size: 13px; color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''">
+                                            <input type="checkbox" class="renshe-checkbox" value="小天爸爸" style="accent-color: #0075de;" onchange="applyJiaocaiCharFilter()"> 小天爸爸
+                                        </label>
+                                        <label class="flex items-center gap-2 px-4 py-2 cursor-pointer transition" style="font-size: 13px; color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''">
+                                            <input type="checkbox" class="renshe-checkbox" value="Daisy" style="accent-color: #0075de;" onchange="applyJiaocaiCharFilter()"> Daisy
+                                        </label>
+                                        <label class="flex items-center gap-2 px-4 py-2 cursor-pointer transition" style="font-size: 13px; color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''">
+                                            <input type="checkbox" class="renshe-checkbox" value="Frank" style="accent-color: #0075de;" onchange="applyJiaocaiCharFilter()"> Frank
+                                        </label>
+                                        <label class="flex items-center gap-2 px-4 py-2 cursor-pointer transition" style="font-size: 13px; color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''">
+                                            <input type="checkbox" class="renshe-checkbox" value="Lily" style="accent-color: #0075de;" onchange="applyJiaocaiCharFilter()"> Lily
+                                        </label>
+                                        <label class="flex items-center gap-2 px-4 py-2 cursor-pointer transition" style="font-size: 13px; color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''">
+                                            <input type="checkbox" class="renshe-checkbox" value="Luke" style="accent-color: #0075de;" onchange="applyJiaocaiCharFilter()"> Luke
+                                        </label>
+                                        <label class="flex items-center gap-2 px-4 py-2 cursor-pointer transition" style="font-size: 13px; color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''">
+                                            <input type="checkbox" class="renshe-checkbox" value="英语机器人" style="accent-color: #0075de;" onchange="applyJiaocaiCharFilter()"> 英语机器人
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="relative" id="fengge-dropdown-unified">
+                                    <button id="fengge-btn-unified" class="filter-btn flex items-center gap-1" onclick="toggleGalleryDropdown('fengge-dropdown-unified')">
+                                        风格参考 <span class="text-[10px]">▼</span>
+                                    </button>
+                                    <div class="dropdown-menu absolute right-0 top-full mt-1 hidden z-50" id="fengge-dropdown-unified-menu" style="min-width: 96px;">
+                                        <!-- populated by _updateStyleDropdown() -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="gallery-grid-unified" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4"></div>
+                        <div id="gallery-pagination-unified" class="flex justify-center items-center gap-2 mt-4"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 视图：总任务列表 -->
+            <div id="view-task-list" class="hidden max-w-7xl mx-auto flex flex-col gap-4">
+                <div class="notion-card">
+                    <div class="flex items-center justify-end px-5 py-3 min-h-[52px]" style="border-bottom: 1px solid rgba(0,0,0,0.08);">
+                        <div id="tl-batch-btns" class="hidden flex items-center gap-2">
+                            <button id="tl-batch-pause-btn" onclick="tlBatchAction('pause')" class="filter-btn hidden">暂停</button>
+                            <button id="tl-batch-resume-btn" onclick="tlBatchAction('resume')" class="filter-btn hidden">开始</button>
+                            <button id="tl-batch-delete-btn" onclick="tlBatchDelete()" class="filter-btn hidden" style="border-color: rgba(221,91,0,0.3); color: #dd5b00;" onmouseover="this.style.background='#fff0f0';this.style.borderColor='rgba(221,91,0,0.5)'" onmouseout="this.style.background='';this.style.borderColor='rgba(221,91,0,0.3)'">删除</button>
+                        </div>
+                        <button class="filter-btn ml-2" onclick="resetTlFilters()">重置筛选</button>
+                    </div>
+                    <div class="grid items-center px-5 py-2 text-xs font-medium" style="grid-template-columns: 32px 100px 1fr 130px 160px 120px 160px; color: #615d59; border-bottom: 1px solid rgba(0,0,0,0.08);">
+                        <div><input type="checkbox" id="tl-select-all" onchange="tlToggleSelectAll(this)" class="accent-blue-500"></div>
+                        <div class="relative" id="tl-num-dropdown">
+                            <button class="flex items-center gap-1 transition select-none" style="color: #615d59;" onmouseover="this.style.color='#0075de'" onmouseout="this.style.color='#615d59'" onclick="toggleTlDropdown('tl-num-dropdown')">
+                                编号 <span class="text-[10px]">▼</span>
+                            </button>
+                            <div class="tl-dropdown-menu absolute left-0 top-full mt-1 hidden rounded-lg z-50 w-36" style="background: #ffffff; border: 1px solid rgba(0,0,0,0.1); box-shadow: var(--shadow-card);">
+                                <button class="block w-full text-left px-3 py-2 text-sm transition" style="color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''" onclick="tlSetSort('num','asc');closeTlDropdowns()">按编号小至大排序</button>
+                                <button class="block w-full text-left px-3 py-2 text-sm transition" style="color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''" onclick="tlSetSort('num','desc');closeTlDropdowns()">按编号大至小排序</button>
+                            </div>
+                        </div>
+                        <div class="relative" id="tl-progress-dropdown">
+                            <button class="flex items-center gap-1 transition select-none" style="color: #615d59;" onmouseover="this.style.color='#0075de'" onmouseout="this.style.color='#615d59'" onclick="toggleTlDropdown('tl-progress-dropdown')">
+                                进度 <span class="text-[10px]">▼</span>
+                            </button>
+                            <div class="tl-dropdown-menu absolute left-0 top-full mt-1 hidden rounded-lg z-50 w-28" style="background: #ffffff; border: 1px solid rgba(0,0,0,0.1); box-shadow: var(--shadow-card);">
+                                <label class="flex items-center gap-2 px-3 py-2 text-sm cursor-pointer transition" style="color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''"><input type="checkbox" class="tl-progress-check accent-blue-500" value="正在排队" onchange="renderTaskList()"> 正在排队</label>
+                                <label class="flex items-center gap-2 px-3 py-2 text-sm cursor-pointer transition" style="color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''"><input type="checkbox" class="tl-progress-check accent-blue-500" value="进行中" onchange="renderTaskList()"> 进行中</label>
+                                <label class="flex items-center gap-2 px-3 py-2 text-sm cursor-pointer transition" style="color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''"><input type="checkbox" class="tl-progress-check accent-blue-500" value="已完成" onchange="renderTaskList()"> 已完成</label>
+                                <label class="flex items-center gap-2 px-3 py-2 text-sm cursor-pointer transition" style="color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''"><input type="checkbox" class="tl-progress-check accent-blue-500" value="已暂停" onchange="renderTaskList()"> 已暂停</label>
+                            </div>
+                        </div>
+                        <div class="relative" id="tl-category-dropdown">
+                            <button class="flex items-center gap-1 transition select-none" style="color: #615d59;" onmouseover="this.style.color='#0075de'" onmouseout="this.style.color='#615d59'" onclick="toggleTlDropdown('tl-category-dropdown')">
+                                项目分类 <span class="text-[10px]">▼</span>
+                            </button>
+                            <div class="tl-dropdown-menu absolute left-0 top-full mt-1 hidden rounded-lg z-50 w-32" style="background: #ffffff; border: 1px solid rgba(0,0,0,0.1); box-shadow: var(--shadow-card);">
+                                <label class="flex items-center gap-2 px-3 py-2 text-sm cursor-pointer transition" style="color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''"><input type="checkbox" class="tl-category-check accent-blue-500" value="表情动态" onchange="renderTaskList()"> 表情动态</label>
+                                <label class="flex items-center gap-2 px-3 py-2 text-sm cursor-pointer transition" style="color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''"><input type="checkbox" class="tl-category-check accent-blue-500" value="教材插画" onchange="renderTaskList()"> 教材插画</label>
+                                <label class="flex items-center gap-2 px-3 py-2 text-sm cursor-pointer transition" style="color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''"><input type="checkbox" class="tl-category-check accent-blue-500" value="百变小猿" onchange="renderTaskList()"> 百变小猿</label>
+                            </div>
+                        </div>
+                        <div class="relative" id="tl-time-dropdown">
+                            <button class="flex items-center gap-1 transition select-none" style="color: #615d59;" onmouseover="this.style.color='#0075de'" onmouseout="this.style.color='#615d59'" onclick="toggleTlDropdown('tl-time-dropdown')">
+                                发布时间 <span class="text-[10px]">▼</span>
+                            </button>
+                            <div class="tl-dropdown-menu absolute left-0 top-full mt-1 hidden rounded-lg z-50 w-32" style="background: #ffffff; border: 1px solid rgba(0,0,0,0.1); box-shadow: var(--shadow-card);">
+                                <button class="block w-full text-left px-3 py-2 text-sm transition" style="color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''" onclick="tlSetSort('time','asc');closeTlDropdowns()">时间升序</button>
+                                <button class="block w-full text-left px-3 py-2 text-sm transition" style="color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''" onclick="tlSetSort('time','desc');closeTlDropdowns()">时间降序</button>
+                            </div>
+                        </div>
+                        <div>预览</div>
+                        <div>操作</div>
+                    </div>
+                    <div id="tl-rows" class="divide-y" style="border-color: rgba(0,0,0,0.04);"></div>
+                    <div id="tl-empty" class="py-16 text-center text-sm" style="color: #a39e98;">暂无任务</div>
+                </div>
+            </div>
+
+            <div id="view-progress" class="hidden max-w-7xl mx-auto flex flex-col gap-4">
+                <div class="p-6 rounded-xl" style="background: #ffffff; border: 1px solid rgba(0,0,0,0.1); box-shadow: var(--shadow-card);">
+                    <div class="mb-4">
+                        <div id="jc-task-category-label" class="text-xs mb-1" style="color: #a39e98;"></div>
+                        <div class="flex justify-between items-center">
+                            <h2 style="font-size: 16px; font-weight: 700; letter-spacing: -0.25px; color: rgba(0,0,0,0.95);">【任务<span id="taskNumberDisplay">01</span>生成进度】</h2>
+                            <button id="btnPauseTask" onclick="pauseCurrentTask()" class="hidden text-sm transition" style="color: #a39e98;" onmouseover="this.style.color='rgba(0,0,0,0.95)'" onmouseout="this.style.color='#a39e98'">暂停</button>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="flex-1 h-2 rounded-full overflow-hidden" style="background: #f6f5f4;">
+                            <div id="mainProgressBar" class="h-full transition-all" style="width: 0%; background: #0075de; border-radius: 9999px;"></div>
+                        </div>
+                        <span id="mainProgressText" class="text-sm font-bold" style="color: #0075de;">0%</span>
+                    </div>
+                </div>
+                <div id="progressContainer" class="flex flex-col gap-6 pb-28"></div>
+                <!-- 底部固定操作栏（教材插画） -->
+                <div class="fixed bottom-0 right-0 backdrop-blur-sm px-8 py-3 flex items-center justify-between z-20" id="jc-bottom-bar" style="display:none!important; left: 224px; background: rgba(255,255,255,0.95); border-top: 1px solid rgba(0,0,0,0.1);">
+                    <span id="jc-batch-stats" class="text-xs" style="color: #a39e98;"></span>
+                    <div id="jc-download-controls" class="hidden items-center gap-3">
+                        <label class="flex items-center gap-2 cursor-pointer select-none">
+                            <input type="checkbox" id="jc-select-all-check" class="w-4 h-4 rounded cursor-pointer" style="accent-color:#3b82f6" onchange="jcToggleSelectAll(this)">
+                            <span class="text-sm" style="color: #615d59;">全选</span>
+                        </label>
+                        <button onclick="jcBatchDownload()" class="text-white text-sm font-medium px-6 py-2 rounded-lg transition flex items-center gap-2" style="background: #0075de; box-shadow: var(--shadow-card);" onmouseover="this.style.background='#005bab'" onmouseout="this.style.background='#0075de'">
+                            <i class="fa-solid fa-download"></i>批量下载
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            {% include 'partials/biaoqing_page.html' %}
+
+            <!-- 视图：百变小猿配置页 -->
+            <div id="view-xiaoyuan" class="hidden max-w-7xl mx-auto flex flex-col gap-4">
+                <div class="sticky top-0 z-10 flex items-center py-3" style="backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); background: rgba(255,255,255,0.72); border-radius: 14px; margin-bottom: 4px; padding-left: 8px; padding-right: 8px; box-shadow: 0 2px 16px rgba(0,0,0,0.06), 0 1px 4px rgba(0,0,0,0.04);">
+                    <div class="flex-1 font-bold pl-8 text-xl" style="color: rgba(0,0,0,0.95);">百变小猿</div>
+                    <div class="flex items-center gap-2">
+                    <button onclick="xyNewTask()" class="text-white text-sm font-medium px-4 py-2 rounded transition" style="background: #0075de; box-shadow: var(--shadow-card);" onmouseover="this.style.background='#005bab'" onmouseout="this.style.background='#0075de'">新建任务</button>
+                    <div class="relative" id="xy-draft-panel-wrap">
+                        <button id="xy-draft-btn" onclick="xyToggleDraftPanel(event)" class="text-sm font-medium px-4 py-2 rounded transition" style="background: #ffffff; border: 1px solid rgba(0,0,0,0.1); color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background='#ffffff'">草稿箱</button>
+                        <div id="xy-draft-panel" class="hidden absolute top-full right-0 mt-2 w-[300px] rounded-lg z-50 p-3" style="background: #ffffff; border: 1px solid rgba(0,0,0,0.1); box-shadow: var(--shadow-card);">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-medium" style="color: #615d59;">草稿箱</span>
+                            </div>
+                            <div id="xy-draft-list" class="max-h-[300px] overflow-y-auto no-scrollbar">
+                                <div class="text-xs p-2 text-center" style="color: #a39e98;">暂无草稿</div>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+
+                <div class="notion-card p-6">
+                    <div class="mb-6">
+                        <div id="xy-row1-btn-row" class="hidden flex items-center gap-4 mb-2">
+                            <div class="w-14 shrink-0"></div>
+                            <div class="flex-1 flex items-center justify-end">
+                                <button id="xy-batch-ai-polish-btn" class="hidden text-[11px] px-2 py-0.5 rounded-full bg-purple-500 hover:bg-purple-600 active:bg-purple-700 text-white transition shadow items-center gap-1" onclick="batchXyAiPolish(this)" title="批量 AI 润色所有需求">
+                                    <i class="fa-solid fa-wand-magic-sparkles text-[10px]"></i> 批量润色
+                                </button>
+                            </div>
+                            <div class="w-[200px] shrink-0 flex items-center gap-1.5 pl-3">
+                                <button onclick="xyCopyRefToAll()" class="w-8 h-8 rounded-lg flex items-center justify-center transition" style="background: #ffffff; border: 1px solid rgba(0,0,0,0.1); color: #a39e98; box-shadow: var(--shadow-card);" onmouseover="this.style.color='#0075de';this.style.borderColor='rgba(0,117,222,0.3)'" onmouseout="this.style.color='#a39e98';this.style.borderColor='rgba(0,0,0,0.1)'" title="复制参考图到所有需求">
+                                    <i class="fa-regular fa-copy text-sm"></i>
+                                </button>
+                                <button onclick="xyDeleteRefAll()" class="w-8 h-8 rounded-lg flex items-center justify-center transition" style="background: #ffffff; border: 1px solid rgba(0,0,0,0.1); color: #a39e98; box-shadow: var(--shadow-card);" onmouseover="this.style.color='#dd5b00';this.style.borderColor='rgba(221,91,0,0.3)'" onmouseout="this.style.color='#a39e98';this.style.borderColor='rgba(0,0,0,0.1)'" title="清空所有需求的参考图">
+                                    <i class="fa-solid fa-xmark text-sm"></i>
+                                </button>
+                            </div>
+                            <div class="shrink-0 w-6"></div>
+                        </div>
+                        <div id="xy-req-container" class="flex flex-col gap-3"></div>
+                        <button onclick="xyAddRow()" class="mt-3 w-full rounded-lg py-2.5 text-3xl font-bold leading-none transition" style="border: 1px dashed rgba(0,0,0,0.2); color: #a39e98;" onmouseover="this.style.borderColor='#0075de';this.style.color='#0075de'" onmouseout="this.style.borderColor='rgba(0,0,0,0.2)';this.style.color='#a39e98'">+</button>
+                    </div>
+
+                    <hr style="border: none; border-top: 1px solid rgba(0,0,0,0.1); margin-bottom: 20px;">
+
+                    <div>
+                        <div class="font-bold mb-4" style="color: rgba(0,0,0,0.95);">生成数量</div>
+                        <div class="flex items-center gap-3 mb-5">
+                            <div class="flex gap-2" id="xy-count-btns">
+                                <button onclick="xySelectCount(1, this)" data-count="1" class="xy-count-btn px-5 py-1.5 rounded-md text-sm transition font-medium" style="border: 2px solid rgba(0,0,0,0.1); color: #615d59;" onmouseover="this.style.borderColor='#0075de';this.style.color='#0075de'" onmouseout="if(!this.classList.contains('selected')){this.style.borderColor='rgba(0,0,0,0.1)';this.style.color='#615d59'}">1 张</button>
+                                <button onclick="xySelectCount(2, this)" data-count="2" class="xy-count-btn px-5 py-1.5 rounded-md text-sm font-bold transition" style="border: 2px solid #0075de; color: #0075de; background: #f2f9ff;">2 张</button>
+                                <button onclick="xySelectCount(4, this)" data-count="4" class="xy-count-btn px-5 py-1.5 rounded-md text-sm transition font-medium" style="border: 2px solid rgba(0,0,0,0.1); color: #615d59;" onmouseover="this.style.borderColor='#0075de';this.style.color='#0075de'" onmouseout="if(!this.classList.contains('selected')){this.style.borderColor='rgba(0,0,0,0.1)';this.style.color='#615d59'}">4 张</button>
+                            </div>
+                        </div>
+
+                        <div class="mb-6">
+                            <div class="font-bold mb-3" style="color: rgba(0,0,0,0.95);">选择风格</div>
+                            <div class="flex gap-3 flex-wrap" id="xy-style-cards">
+                                <div class="xy-style-card cursor-pointer rounded-xl overflow-hidden border-2 border-transparent hover:border-blue-500 transition-all w-[88px]" onclick="xySelectStyle('线图', this)">
+                                    <div class="h-[68px] overflow-hidden"><img src="/static/images/versatile_ape/ui_assets/ui_style_lineart.jpg" class="w-full h-full object-cover" draggable="false"></div>
+                                    <div class="text-center text-xs py-1.5 bg-white font-medium" style="color: #615d59; border-top: 1px solid rgba(0,0,0,0.08);">线图</div>
+                                </div>
+                                <div class="xy-style-card cursor-pointer rounded-xl overflow-hidden border-2 border-transparent hover:border-blue-500 transition-all w-[88px]" onclick="xySelectStyle('绘本', this)">
+                                    <div class="h-[68px] overflow-hidden"><img src="/static/images/versatile_ape/ui_assets/ui_style_picture_book.jpg" class="w-full h-full object-cover" draggable="false"></div>
+                                    <div class="text-center text-xs py-1.5 bg-white font-medium" style="color: #615d59; border-top: 1px solid rgba(0,0,0,0.08);">绘本</div>
+                                </div>
+                                <div class="xy-style-card cursor-pointer rounded-xl overflow-hidden border-2 border-transparent hover:border-blue-500 transition-all w-[88px]" onclick="xySelectStyle('扁平', this)">
+                                    <div class="h-[68px] overflow-hidden"><img src="/static/images/versatile_ape/ui_assets/ui_style_flat.jpg" class="w-full h-full object-cover" draggable="false"></div>
+                                    <div class="text-center text-xs py-1.5 bg-white font-medium" style="color: #615d59; border-top: 1px solid rgba(0,0,0,0.08);">扁平</div>
+                                </div>
+                                <div class="xy-style-card cursor-pointer rounded-xl overflow-hidden border-2 border-transparent hover:border-blue-500 transition-all w-[88px]" onclick="xySelectStyle('厚涂', this)">
+                                    <div class="h-[68px] overflow-hidden"><img src="/static/images/versatile_ape/ui_assets/ui_style_thickpaint.jpg" class="w-full h-full object-cover" draggable="false"></div>
+                                    <div class="text-center text-xs py-1.5 bg-white font-medium" style="color: #615d59; border-top: 1px solid rgba(0,0,0,0.08);">厚涂</div>
+                                </div>
+                                <div class="xy-style-card cursor-pointer rounded-xl overflow-hidden border-2 border-transparent hover:border-blue-500 transition-all w-[88px]" onclick="xySelectStyle('3D', this)">
+                                    <div class="h-[68px] overflow-hidden"><img src="/static/images/versatile_ape/ui_assets/ui_style_3d.jpg" class="w-full h-full object-cover" draggable="false"></div>
+                                    <div class="text-center text-xs py-1.5 bg-white font-medium" style="color: #615d59; border-top: 1px solid rgba(0,0,0,0.08);">3D</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-center">
+                            <button onclick="xyStartGeneration()" class="text-white text-base font-bold px-20 py-3 rounded-lg transition" style="background: #0075de; box-shadow: var(--shadow-card);" onmouseover="this.style.background='#005bab'" onmouseout="this.style.background='#0075de'">开始生成</button>
+                        </div>
+                        <div id="xy-inprogress-cards" class="hidden flex flex-col gap-3 mt-4"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 视图：百变小猿生成结果 -->
+            <div id="view-xy-progress" class="hidden max-w-7xl mx-auto flex flex-col gap-4">
+                <div class="notion-card p-6">
+                    <div class="mb-4">
+                        <div id="xy-task-category-label" class="text-xs mb-1" style="color: #a39e98;"></div>
+                        <div class="flex justify-between items-center">
+                            <h2 class="text-lg font-bold" style="color: rgba(0,0,0,0.95);">【任务<span id="xy-task-num-display">01</span>生成进度】</h2>
+                            <button id="btnXyPauseTask" onclick="xyPauseCurrent()" class="hidden text-sm transition" style="color: #a39e98;" onmouseover="this.style.color='rgba(0,0,0,0.95)'" onmouseout="this.style.color='#a39e98'">暂停</button>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="flex-1 h-2 rounded-full overflow-hidden" style="background: #f6f5f4;">
+                            <div id="xy-prog-bar" class="h-full transition-all" style="width:0%; background: #0075de; border-radius: 9999px;"></div>
+                        </div>
+                        <span id="xy-prog-text" class="text-sm font-bold" style="color: #0075de;">0%</span>
+                    </div>
+                </div>
+                <div id="xy-prog-container" class="flex flex-col gap-6 pb-28"></div>
+                <div class="fixed bottom-0 right-0 backdrop-blur-sm px-8 py-3 flex items-center justify-between z-20" id="xy-bottom-bar" style="display:none!important; left: 224px; background: rgba(255,255,255,0.95); border-top: 1px solid rgba(0,0,0,0.1);">
+                    <span id="xy-batch-stats" class="text-xs" style="color: #a39e98;"></span>
+                    <div id="xy-download-controls" class="hidden items-center gap-3">
+                        <label class="flex items-center gap-2 cursor-pointer select-none">
+                            <input type="checkbox" id="xy-select-all-check" class="w-4 h-4 rounded cursor-pointer" style="accent-color:#3b82f6" onchange="xyToggleSelectAll(this)">
+                            <span class="text-sm" style="color: #615d59;">全选</span>
+                        </label>
+                        <button onclick="xyBatchDownload()" class="text-white text-sm font-medium px-6 py-2 rounded-lg transition flex items-center gap-2" style="background: #0075de; box-shadow: var(--shadow-card);" onmouseover="this.style.background='#005bab'" onmouseout="this.style.background='#0075de'">
+                            <i class="fa-solid fa-download"></i>批量下载
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+
+        </main>
+    </div>
+
+    <!-- 弹窗：删除确认 -->
+    <div id="deleteGalleryModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(0,0,0,0.4); backdrop-filter: blur(4px);" onclick="closeDeleteGalleryModal()">
+        <div class="w-full max-w-xs p-6 flex flex-col items-center gap-4" style="background: #ffffff; border-radius: 16px; border: 1px solid rgba(0,0,0,0.1); box-shadow: var(--shadow-deep);" onclick="event.stopPropagation()">
+            <div class="w-12 h-12 rounded-full flex items-center justify-center" style="background: #fff0f0;">
+                <i class="fa-solid fa-trash text-xl" style="color: #dd5b00;"></i>
+            </div>
+            <div class="text-center">
+                <div class="font-semibold mb-1" style="font-size: 15px; color: rgba(0,0,0,0.95);">删除图片</div>
+                <div class="text-sm" style="color: #a39e98;">确定要从图库中删除这张图片吗？</div>
+            </div>
+            <div class="flex gap-3 w-full mt-1">
+                <button onclick="closeDeleteGalleryModal()" class="flex-1 px-4 py-2 text-sm transition btn-secondary" style="border-radius: 8px; font-size: 14px;">取消</button>
+                <button onclick="confirmDeleteGalleryImage()" class="flex-1 px-4 py-2 text-sm text-white transition btn-primary" style="background: #dd5b00; border-radius: 8px; font-size: 14px;" onmouseover="this.style.background='#b84e00'" onmouseout="this.style.background='#dd5b00'">删除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 弹窗：清空图库确认 -->
+    <div id="clearGalleryModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(0,0,0,0.4); backdrop-filter: blur(4px);" onclick="closeClearGalleryModal()">
+        <div class="w-full max-w-xs p-6 flex flex-col items-center gap-4" style="background: #ffffff; border-radius: 16px; border: 1px solid rgba(0,0,0,0.1); box-shadow: var(--shadow-deep);" onclick="event.stopPropagation()">
+            <div class="w-12 h-12 rounded-full flex items-center justify-center" style="background: #fff0f0;">
+                <i class="fa-solid fa-trash-can text-xl" style="color: #dd5b00;"></i>
+            </div>
+            <div class="text-center">
+                <div class="font-semibold mb-1" style="font-size: 15px; color: rgba(0,0,0,0.95);">清空<span id="clearGalleryModalTabName"></span>图库</div>
+                <div class="text-sm" style="color: #a39e98;">该操作将删除当前标签下的所有图片，且无法撤销。</div>
+            </div>
+            <div class="flex gap-3 w-full mt-1">
+                <button onclick="closeClearGalleryModal()" class="flex-1 px-4 py-2 text-sm transition btn-secondary" style="border-radius: 8px; font-size: 14px;">取消</button>
+                <button onclick="confirmClearGallery()" class="flex-1 px-4 py-2 text-sm text-white transition btn-primary" style="background: #dd5b00; border-radius: 8px; font-size: 14px;" onmouseover="this.style.background='#b84e00'" onmouseout="this.style.background='#dd5b00'">清空</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 弹窗：图片预览（含翻页箭头） -->
+    <div id="imagePreviewModal" class="hidden fixed inset-0 z-[90] flex items-center justify-center p-4" style="background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);" onclick="closeImagePreview()">
+        <button type="button" onclick="event.stopPropagation();_previewNav(-1)" class="absolute left-4 top-1/2 -translate-y-1/2 z-20 text-white bg-black/40 hover:bg-black/70 rounded-full w-10 h-10 flex items-center justify-center text-xl transition"><i class="fa-solid fa-chevron-left"></i></button>
+        <div class="relative w-full max-w-3xl overflow-hidden" style="border-radius: 16px; background: #000; border: 1px solid rgba(255,255,255,0.1);" onclick="event.stopPropagation()">
+            <button type="button" onclick="closeImagePreview()" class="absolute top-4 right-4 z-20 text-white text-3xl leading-none" style="font-weight: 400; opacity: 0.8;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.8'">×</button>
+            <button type="button" onclick="downloadImage(event, document.getElementById('imagePreviewModalImg').src)" class="absolute bottom-4 right-4 z-20 bg-black/60 hover:bg-black text-white rounded-full w-9 h-9 flex items-center justify-center transition" title="下载图片"><i class="fa-solid fa-download"></i></button>
+            <img id="imagePreviewModalImg" src="" alt="大图预览" class="w-full max-h-[80vh] object-contain" style="background: #000;" />
+        </div>
+        <button type="button" onclick="event.stopPropagation();_previewNav(1)" class="absolute right-4 top-1/2 -translate-y-1/2 z-20 text-white bg-black/40 hover:bg-black/70 rounded-full w-10 h-10 flex items-center justify-center text-xl transition"><i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+
+    <template id="gallery-card-template">
+        <div class="gallery-generated-card group cursor-pointer overflow-hidden relative" style="border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); background: #f6f5f4; box-shadow: rgba(0,0,0,0.04) 0px 4px 18px, rgba(0,0,0,0.027) 0px 2.025px 7.85px, rgba(0,0,0,0.02) 0px 0.8px 2.93px, rgba(0,0,0,0.01) 0px 0.175px 1.04px;">
+            <button class="gallery-card-delete absolute top-2 left-2 z-10 w-7 h-7 rounded-full text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition" style="background: rgba(0,0,0,0.4);" title="删除">
+                <i class="fa-solid fa-trash text-xs"></i>
+            </button>
+            <div class="gallery-card-select-circle hidden absolute top-2 right-2 z-10 w-5 h-5 rounded-full border-2 border-white flex items-center justify-center transition-all" style="background: rgba(0,0,0,0.3); box-shadow: 0 1px 3px rgba(0,0,0,0.4);">
+                <i class="fa-solid fa-check gallery-card-select-check hidden text-white" style="font-size: 9px;"></i>
+            </div>
+            <img class="gallery-card-img h-40 w-full object-cover transition duration-300 group-hover:scale-105" loading="lazy" style="border-radius: 12px 12px 0 0;">
+            <div class="p-3">
+                <div class="flex items-center justify-end gap-2">
+                    <button class="gallery-card-regen w-7 h-7 rounded-full text-xs transition flex items-center justify-center" style="background: #ffffff; border: 1px solid rgba(0,0,0,0.1); color: #615d59;" title="快速修改"><i class="fa-solid fa-pen" style="font-size:11px;"></i></button>
+                    <button class="gallery-card-download w-7 h-7 rounded-full text-xs transition flex items-center justify-center" style="background: #ffffff; border: 1px solid rgba(0,0,0,0.1); color: #615d59;" title="下载"><i class="fa-solid fa-download"></i></button>
+                    <button class="gallery-card-edit w-7 h-7 rounded-full text-xs flex items-center justify-center transition" style="background: #ffffff; border: 1px solid rgba(0,0,0,0.1); color: #615d59; cursor: pointer;" title="用作参考图"><i class="fa-solid fa-arrow-up-right-from-square"></i></button>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- 弹窗：账号（统一登录/注册/用户信息） -->
+    <div id="accountModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center" style="background: rgba(0,0,0,0.4); backdrop-filter: blur(4px);" onclick="closeAccountModal()">
+        <div class="w-full max-w-sm mx-4 flex flex-col relative" style="background: #ffffff; border-radius: 16px; border: 1px solid rgba(0,0,0,0.1); box-shadow: var(--shadow-deep);" onclick="event.stopPropagation()">
+            <button onclick="closeAccountModal()" class="absolute top-4 right-4 text-2xl leading-none transition" style="color: #a39e98; background: none; border: none; cursor: pointer; z-index: 1;" onmouseover="this.style.color='rgba(0,0,0,0.95)'" onmouseout="this.style.color='#a39e98'">×</button>
+
+            <!-- 登录/注册面板 -->
+            <div id="account-auth-panel" class="px-8 pb-8 pt-8 flex flex-col">
+                <!-- Tab 切换 -->
+                <p class="text-center mb-3" style="font-size: 14px; color: #a39e98;">登录用户可管理个人图库</p>
+                <div class="flex mb-5 gap-1 p-1 rounded-lg" style="background: #f6f5f4;">
+                    <button id="auth-tab-signin" onclick="switchAuthTab('signin')" class="flex-1 py-2 rounded-md text-sm font-semibold transition" style="background: #ffffff; color: rgba(0,0,0,0.95); box-shadow: var(--shadow-card);">登录</button>
+                    <button id="auth-tab-signup" onclick="switchAuthTab('signup')" class="flex-1 py-2 rounded-md text-sm font-medium transition" style="background: transparent; color: #a39e98; box-shadow: none;">注册</button>
+                </div>
+
+                <!-- 表单 -->
+                <div class="flex flex-col gap-3">
+                    <input id="auth-email" type="email" placeholder="公司邮箱地址" autocomplete="email"
+                        class="px-4 py-3 rounded-lg text-sm w-full"
+                        style="background: #f6f5f4; border: 1px solid rgba(0,0,0,0.1); color: rgba(0,0,0,0.95); outline: none;"
+                        onfocus="this.style.borderColor='#0075de'" onblur="this.style.borderColor='rgba(0,0,0,0.1)'">
+                    <input id="auth-password" type="password" placeholder="密码（至少6位）" autocomplete="current-password"
+                        class="px-4 py-3 rounded-lg text-sm w-full"
+                        style="background: #f6f5f4; border: 1px solid rgba(0,0,0,0.1); color: rgba(0,0,0,0.95); outline: none;"
+                        onfocus="this.style.borderColor='#0075de'" onblur="this.style.borderColor='rgba(0,0,0,0.1)'">
+                    <div id="auth-error" class="hidden text-xs px-1" style="color: #dd5b00;"></div>
+                    <button id="auth-submit-btn" onclick="handleAuthSubmit()"
+                        class="w-full py-3 rounded-lg text-sm font-semibold text-white mt-1 transition"
+                        style="background: #0075de;"
+                        onmouseover="this.style.background='#005bab'" onmouseout="this.style.background='#0075de'">登录</button>
+                </div>
+
+                <!-- 注册成功提示 -->
+                <div id="auth-signup-hint" class="hidden mt-4 px-3 py-3 rounded-lg text-xs text-center" style="background: #f2f9ff; color: #097fe8; border: 1px solid rgba(9,127,232,0.15);">
+                    注册成功！请检查您的邮箱，点击验证链接后即可登录。
+                </div>
+            </div>
+
+            <!-- 用户信息面板 -->
+            <div id="account-profile-panel" class="hidden p-6 flex flex-col">
+                <div class="flex flex-col items-center gap-3 mb-6 pt-2">
+                    <div id="profile-avatar" class="w-14 h-14 rounded-full flex items-center justify-center text-xl font-bold text-white select-none" style="background: #0075de;"></div>
+                    <div class="text-center">
+                        <div id="profile-email" class="font-semibold" style="font-size: 15px; color: rgba(0,0,0,0.95);"></div>
+                        <div id="profile-badge" class="hidden mt-1 inline-block px-2 py-0.5 rounded-full text-xs font-semibold" style="background: #f6f5f4; color: #a39e98;">访客模式</div>
+                    </div>
+                </div>
+                <div style="height: 1px; background: rgba(0,0,0,0.08); margin-bottom: 16px;"></div>
+                <!-- 访客模式：登录账号入口 -->
+                <button id="profile-signin-btn" class="hidden w-full py-2.5 rounded-lg text-sm font-semibold transition mb-2" style="background: #0075de; color: #ffffff; border: none; cursor: pointer;" onclick="switchToSignIn()" onmouseover="this.style.background='#005bab'" onmouseout="this.style.background='#0075de'">登录账号</button>
+                <!-- 退出 -->
+                <button onclick="signOut()" class="w-full py-2.5 rounded-lg text-sm font-semibold transition" style="background: rgba(0,0,0,0.05); color: rgba(0,0,0,0.75); border: none; cursor: pointer;" onmouseover="this.style.background='#fff0f0';this.style.color='#dd5b00'" onmouseout="this.style.background='rgba(0,0,0,0.05)';this.style.color='rgba(0,0,0,0.75)'">退出登录</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 弹窗：删除任务确认 -->
+    <div id="deleteConfirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center" style="background: rgba(0,0,0,0.4);" onclick="closeDeleteConfirm()">
+        <div class="p-6 w-80 max-w-[90vw]" style="background: #ffffff; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); box-shadow: var(--shadow-deep);" onclick="event.stopPropagation()">
+            <div class="font-bold mb-2" style="color: rgba(0,0,0,0.95);">删除任务</div>
+            <p class="text-sm mb-5 leading-relaxed" style="color: #615d59;">是否确认删除该任务？删除后任务将中止并永久移除。</p>
+            <div class="flex gap-2 justify-end">
+                <button onclick="closeDeleteConfirm()" class="px-4 py-2 text-sm rounded-lg transition" style="color: #615d59; border: 1px solid rgba(0,0,0,0.1);" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''">取消</button>
+                <button onclick="executeDeleteTask()" class="px-4 py-2 text-sm text-white rounded-lg transition" style="background: #dd5b00;" onmouseover="this.style.background='#b84e00'" onmouseout="this.style.background='#dd5b00'">确认删除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 弹窗：AI 解析结果 -->
+    <div id="aiParsePopup" class="hidden fixed z-[60] w-80 overflow-hidden" style="top:0;left:0; background: #ffffff; border: 1px solid rgba(9,127,232,0.25); border-radius: 12px; box-shadow: var(--shadow-deep);" data-theme="blue" onmouseenter="_aiPopupMouseEnter()" onmouseleave="_aiPopupMouseLeave()">
+        <div class="ai-popup-header px-4 py-2.5 flex items-center gap-2" style="background: linear-gradient(to right, #f2f9ff, #eef4ff); border-bottom: 1px solid rgba(9,127,232,0.15);">
+            <i class="ai-popup-icon fa-solid fa-wand-magic-sparkles text-xs" style="color: #0075de;"></i>
+            <span id="ai-parse-popup-title" class="text-xs font-semibold" style="color: #097fe8;">AI 解析结果</span>
+            <span id="aiParseLoading" class="hidden ml-auto text-xs flex items-center gap-1" style="color: #0075de;"><i class="fa-solid fa-spinner fa-spin"></i> 生成中…</span>
+        </div>
+        <div class="p-4">
+            <div id="aiParsePopupText" class="text-sm leading-relaxed max-h-52 overflow-y-auto mb-3 whitespace-pre-wrap" style="color: #615d59;"></div>
+            <div class="flex justify-end">
+                <button id="aiParseAdoptBtn" class="hidden text-xs px-4 py-1.5 text-white rounded-lg transition font-medium" style="background: #0075de; box-shadow: var(--shadow-card);" onmouseover="this.style.background='#005bab'" onmouseout="this.style.background='#0075de'" onclick="adoptAiResult()">采用</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 隐藏文件上传输入 -->
+    <input id="globalImageUploadInput" type="file" accept="image/*" class="hidden" />
+    <input id="settingsImageUploadInput" type="file" accept="image/*" class="hidden" multiple />
+
+    <!-- 设置页：图库弹窗 -->
+    <div id="settingsGalleryModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm p-4">
+        <div class="mx-auto max-w-5xl h-full flex items-center justify-center">
+            <div class="w-full max-h-[90vh] overflow-hidden" style="background: #ffffff; border-radius: 16px; border: 1px solid rgba(0,0,0,0.1); box-shadow: var(--shadow-deep);">
+                <div class="px-5 py-4 flex items-center justify-between" style="border-bottom: 1px solid rgba(0,0,0,0.1);">
+                    <h3 class="text-lg font-bold" style="color: rgba(0,0,0,0.95);">选择图库素材</h3>
+                    <button onclick="closeSettingsGalleryModal()" class="text-2xl leading-none transition" style="color: #a39e98;" onmouseover="this.style.color='rgba(0,0,0,0.95)'" onmouseout="this.style.color='#a39e98'">×</button>
+                </div>
+                <div class="p-5 overflow-y-auto max-h-[65vh]">
+                    <div id="settingsGalleryGrid" class="grid gap-3 grid-cols-2 md:grid-cols-3 lg:grid-cols-4"></div>
+                </div>
+                <div class="px-5 py-4 flex justify-end gap-2" style="border-top: 1px solid rgba(0,0,0,0.1);">
+                    <button onclick="closeSettingsGalleryModal()" class="px-4 py-2 rounded-lg text-sm transition" style="border: 1px solid rgba(0,0,0,0.1); color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''">取消</button>
+                    <button onclick="confirmSettingsGallerySelection()" class="px-4 py-2 rounded-lg text-white text-sm transition" style="background: #0075de;" onmouseover="this.style.background='#005bab'" onmouseout="this.style.background='#0075de'">加入当前配置</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 设置页：参考图放大查看浮层 -->
+    <div id="settingsImageZoomModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4" onclick="closeSettingsImageZoom(event)">
+        <button onclick="closeSettingsImageZoom()" class="absolute top-4 right-4 text-white text-3xl leading-none z-10 transition" style="opacity: 0.8;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.8'">×</button>
+        <div class="w-full h-full max-w-6xl max-h-[90vh] bg-black rounded-xl overflow-hidden flex flex-col">
+            <div id="settingsImageZoomContainer" class="flex-1 bg-black relative"></div>
+        </div>
+    </div>
+
+    <!-- 快捷任务 弹窗：教材插画 -->
+    <div id="jcQuickModal" class="hidden fixed inset-0 z-[200] flex items-center justify-center overflow-y-auto py-6" style="background:rgba(0,0,0,0.45);backdrop-filter:blur(4px);" onclick="closeJcQuickModal()">
+        <div class="w-full max-w-5xl mx-4 my-auto" style="background:#fff;border-radius:16px;border:1px solid rgba(0,0,0,0.1);box-shadow:0 20px 60px rgba(0,0,0,0.25);" onclick="event.stopPropagation()">
+            <!-- Header -->
+            <div class="px-6 pt-5 pb-4 flex items-center justify-between" style="border-bottom: 1px solid rgba(0,0,0,0.08);">
+                <span class="text-base font-semibold" style="color: rgba(0,0,0,0.95);">快捷生成 · 教材插画</span>
+                <button onclick="closeJcQuickModal()" class="text-2xl leading-none transition" style="color: #a39e98;" onmouseover="this.style.color='rgba(0,0,0,0.95)'" onmouseout="this.style.color='#a39e98'">×</button>
+            </div>
+            <!-- Task Row -->
+            <div class="p-6">
+                <div class="task-row flex gap-6 relative p-5" data-id="jc-modal-row" data-character-ips="[]" data-style-ips="[]" style="background: #ffffff; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); box-shadow: var(--shadow-card);">
+                    <div class="shrink-0 w-12 flex flex-col gap-2 mt-1">
+                        <div class="font-bold" style="color: rgba(0,0,0,0.95);">需求1</div>
+                    </div>
+                    <div class="flex-1 flex flex-col">
+                        <label class="block text-xs font-medium mb-2" style="color: #a39e98;"><span style="color: #dd5b00;">*</span> 需求描述</label>
+                        <div class="relative">
+                            <textarea class="prompt-input w-full rounded-lg p-3 text-sm h-24 resize-none transition" style="background: #f6f5f4; border: 1px solid rgba(0,0,0,0.1); color: rgba(0,0,0,0.95); outline: none; font-family: inherit;" onfocus="this.style.borderColor='#0075de';this.style.background='#ffffff'" onblur="this.style.borderColor='rgba(0,0,0,0.1)';this.style.background='#f6f5f4'" placeholder="支持从表格文档批量粘贴" oninput="onJcModalPromptInput(this)"></textarea>
+                            <button class="ai-parse-btn hidden absolute bottom-2 right-2 text-[11px] px-2 py-0.5 rounded-full text-white transition shadow items-center gap-1" style="background: #0075de;" onmouseover="this.style.background='#005bab'" onmouseout="this.style.background='#0075de'" onclick="triggerAiParse('jc-modal-row', this)" title="AI 解析需求文字"><i class="fa-solid fa-wand-magic-sparkles text-[10px]"></i> AI 解析</button>
+                        </div>
+                    </div>
+                    <div class="flex gap-3 w-[520px] shrink-0">
+                        <div class="flex-1 pr-3" style="border-right: 1px dashed rgba(0,0,0,0.1);" data-drop-zone="ref">
+                            <label class="block text-xs font-medium mb-2" style="color: #615d59;">内容参考</label>
+                            <div class="flex gap-1.5 mb-2">
+                                <button class="w-7 h-7 rounded transition flex items-center justify-center" style="background: rgba(0,0,0,0.05); color: #615d59;" onmouseover="this.style.background='rgba(0,0,0,0.08)'" onmouseout="this.style.background='rgba(0,0,0,0.05)'" onclick="uploadImage(event,'jc-modal-row','ref')" title="上传图片"><i class="fa-solid fa-arrow-up-from-bracket text-xs"></i></button>
+                                <button class="w-7 h-7 rounded transition flex items-center justify-center" style="background: rgba(0,0,0,0.05); color: #615d59;" onmouseover="this.style.background='rgba(0,0,0,0.08)'" onmouseout="this.style.background='rgba(0,0,0,0.05)'" onclick="openGalleryPicker('jc-modal-row','ref')" title="图库"><i class="fa-solid fa-images text-xs"></i></button>
+                            </div>
+                            <div class="ref-images-preview flex gap-2 flex-wrap"></div>
+                        </div>
+                        <div class="flex-1 pr-3" style="border-right: 1px dashed rgba(0,0,0,0.1);" data-drop-zone="character">
+                            <div class="mb-2">
+                                <label class="text-xs font-medium cursor-pointer transition" style="color: #615d59;" onmouseenter="openCharacterMenu(event,'jc-modal-row');this.style.color='#0075de'" onmouseleave="scheduleHideCharacterMenu('character');this.style.color='#615d59'">人设参考 <i class="fa-solid fa-caret-down text-[10px]"></i></label>
+                            </div>
+                            <div class="flex gap-1.5 mb-2">
+                                <button class="w-7 h-7 rounded transition flex items-center justify-center" style="background: rgba(0,0,0,0.05); color: #615d59;" onmouseover="this.style.background='rgba(0,0,0,0.08)'" onmouseout="this.style.background='rgba(0,0,0,0.05)'" onclick="uploadImage(event,'jc-modal-row','character')" title="上传图片"><i class="fa-solid fa-arrow-up-from-bracket text-xs"></i></button>
+                                <button class="w-7 h-7 rounded transition flex items-center justify-center" style="background: rgba(0,0,0,0.05); color: #615d59;" onmouseover="this.style.background='rgba(0,0,0,0.08)'" onmouseout="this.style.background='rgba(0,0,0,0.05)'" onclick="openGalleryPicker('jc-modal-row','character')" title="图库"><i class="fa-solid fa-images text-xs"></i></button>
+                            </div>
+                            <div class="character-ip-tags flex gap-1 flex-wrap mb-1"></div>
+                            <div class="character-user-images-preview flex gap-1.5 flex-wrap mt-1"></div>
+                        </div>
+                        <div class="flex-1" data-drop-zone="style">
+                            <div class="mb-2">
+                                <label class="text-xs font-medium cursor-pointer transition" style="color: #615d59;" onmouseenter="openStyleMenu(event,'jc-modal-row');this.style.color='#0075de'" onmouseleave="scheduleHideStyleMenu();this.style.color='#615d59'">风格参考 <i class="fa-solid fa-caret-down text-[10px]"></i></label>
+                            </div>
+                            <div class="flex gap-1.5 mb-2">
+                                <button class="w-7 h-7 rounded transition flex items-center justify-center" style="background: rgba(0,0,0,0.05); color: #615d59;" onmouseover="this.style.background='rgba(0,0,0,0.08)'" onmouseout="this.style.background='rgba(0,0,0,0.05)'" onclick="uploadImage(event,'jc-modal-row','style')" title="上传图片"><i class="fa-solid fa-arrow-up-from-bracket text-xs"></i></button>
+                                <button class="w-7 h-7 rounded transition flex items-center justify-center" style="background: rgba(0,0,0,0.05); color: #615d59;" onmouseover="this.style.background='rgba(0,0,0,0.08)'" onmouseout="this.style.background='rgba(0,0,0,0.05)'" onclick="openGalleryPicker('jc-modal-row','style')" title="图库"><i class="fa-solid fa-images text-xs"></i></button>
+                            </div>
+                            <div class="style-ip-tags flex gap-1 flex-wrap mb-1"></div>
+                            <div class="style-user-images-preview flex gap-1.5 flex-wrap mt-1"></div>
+                            <input type="text" class="style-text hidden">
+                        </div>
+                    </div>
+                    <div class="edit-image-preview hidden"></div>
+                    <div class="character-images-preview hidden"></div>
+                    <div class="style-images-preview hidden"></div>
+                </div>
+            </div>
+            <!-- Count -->
+            <div class="px-6 pb-5">
+                <div class="font-bold mb-3" style="color: rgba(0,0,0,0.95);">生成数量</div>
+                <div class="flex gap-2" id="jcModalCountBtns">
+                    <button onclick="jcModalSelectCount(1,this)" data-count="1" class="jcm-count-btn px-5 py-1.5 rounded-md text-sm transition font-medium" style="border: 2px solid rgba(0,0,0,0.1); color: #615d59;" onmouseover="this.style.borderColor='#0075de';this.style.color='#0075de'" onmouseout="if(!this.classList.contains('selected')){this.style.borderColor='rgba(0,0,0,0.1)';this.style.color='#615d59'}">1 张</button>
+                    <button onclick="jcModalSelectCount(2,this)" data-count="2" class="jcm-count-btn px-5 py-1.5 rounded-md text-sm transition font-medium" style="border: 2px solid rgba(0,0,0,0.1); color: #615d59;" onmouseover="this.style.borderColor='#0075de';this.style.color='#0075de'" onmouseout="if(!this.classList.contains('selected')){this.style.borderColor='rgba(0,0,0,0.1)';this.style.color='#615d59'}">2 张</button>
+                    <button onclick="jcModalSelectCount(4,this)" data-count="4" class="jcm-count-btn px-5 py-1.5 rounded-md text-sm font-bold transition" style="border: 2px solid #0075de; color: #0075de; background: #f2f9ff;">4 张</button>
+                </div>
+            </div>
+            <!-- Footer -->
+            <div class="px-6 pb-5 flex justify-end gap-2 pt-4" style="border-top: 1px solid rgba(0,0,0,0.08);">
+                <button onclick="closeJcQuickModal()" class="px-4 py-2 text-sm rounded-xl transition" style="border: 1px solid rgba(0,0,0,0.1); color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''">取消</button>
+                <button onclick="submitJcQuickTask()" class="px-5 py-2 text-sm rounded-xl font-semibold text-white transition" style="background: #0075de;" onmouseover="this.style.background='#005bab'" onmouseout="this.style.background='#0075de'">开始生成</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 快捷任务 弹窗：百变小猿 -->
+    <div id="xyQuickModal" class="hidden fixed inset-0 z-[200] flex items-center justify-center overflow-y-auto py-6" style="background:rgba(0,0,0,0.45);backdrop-filter:blur(4px);" onclick="closeXyQuickModal()">
+        <div class="w-full max-w-2xl mx-4 my-auto" style="background:#fff;border-radius:16px;border:1px solid rgba(0,0,0,0.1);box-shadow:0 20px 60px rgba(0,0,0,0.25);" onclick="event.stopPropagation()">
+            <!-- Header -->
+            <div class="px-6 pt-5 pb-4 flex items-center justify-between" style="border-bottom: 1px solid rgba(0,0,0,0.08);">
+                <span class="text-base font-semibold" style="color: rgba(0,0,0,0.95);">快捷生成 · 百变小猿</span>
+                <button onclick="closeXyQuickModal()" class="text-2xl leading-none transition" style="color: #a39e98;" onmouseover="this.style.color='rgba(0,0,0,0.95)'" onmouseout="this.style.color='#a39e98'">×</button>
+            </div>
+            <!-- Task Row -->
+            <div class="p-6">
+                <div class="xy-req-row flex items-start gap-4" data-xy-req-id="modal">
+                    <div class="w-14 shrink-0 pt-2.5 text-sm font-medium" style="color: #615d59;">需求1</div>
+                    <div class="flex-1">
+                        <div class="relative">
+                            <textarea class="xy-prompt w-full rounded-lg p-3 text-sm h-20 resize-none transition" style="background: #f6f5f4; border: 1px solid rgba(0,0,0,0.1); color: rgba(0,0,0,0.95); outline: none; font-family: inherit;" onfocus="this.style.borderColor='#0075de';this.style.background='#ffffff'" onblur="this.style.borderColor='rgba(0,0,0,0.1)';this.style.background='#f6f5f4'" placeholder="小猿穿红色消防服，手持灭火器……" oninput="onXyModalPromptInput(this)"></textarea>
+                            <button class="ai-parse-btn hidden absolute bottom-2 right-2 text-[11px] px-2 py-0.5 rounded-full bg-purple-500 hover:bg-purple-600 text-white transition shadow items-center gap-1" onclick="triggerXyAiParse('modal', this)" title="AI 润色需求文字"><i class="fa-solid fa-wand-magic-sparkles text-[10px]"></i> AI 润色</button>
+                        </div>
+                    </div>
+                    <div class="w-[200px] shrink-0">
+                        <div class="rounded-lg p-3 min-h-[80px]" style="border: 1px solid rgba(0,0,0,0.1); background: #f6f5f4;" data-drop-zone="xy-ref">
+                            <div class="flex gap-2 mb-2">
+                                <button onclick="xyUploadImage(event,'modal','ref')" class="px-3 py-1 text-xs rounded transition" style="background: #ffffff; border: 1px solid rgba(0,0,0,0.1); color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background='#ffffff'">上传</button>
+                                <button onclick="openGalleryPicker('modal','xy-ref')" class="px-3 py-1 text-xs rounded transition" style="background: #ffffff; border: 1px solid rgba(0,0,0,0.1); color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background='#ffffff'">图库</button>
+                            </div>
+                            <div class="xy-ref-preview flex gap-2 flex-wrap"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Count -->
+            <div class="px-6 pb-4">
+                <div class="font-bold mb-3" style="color: rgba(0,0,0,0.95);">生成数量</div>
+                <div class="flex gap-2" id="xyModalCountBtns">
+                    <button onclick="xyModalSelectCount(1,this)" data-count="1" class="xym-count-btn px-5 py-1.5 rounded-md text-sm transition font-medium" style="border: 2px solid rgba(0,0,0,0.1); color: #615d59;" onmouseover="this.style.borderColor='#0075de';this.style.color='#0075de'" onmouseout="if(!this.classList.contains('selected')){this.style.borderColor='rgba(0,0,0,0.1)';this.style.color='#615d59'}">1 张</button>
+                    <button onclick="xyModalSelectCount(2,this)" data-count="2" class="xym-count-btn px-5 py-1.5 rounded-md text-sm font-bold transition" style="border: 2px solid #0075de; color: #0075de; background: #f2f9ff;">2 张</button>
+                    <button onclick="xyModalSelectCount(4,this)" data-count="4" class="xym-count-btn px-5 py-1.5 rounded-md text-sm transition font-medium" style="border: 2px solid rgba(0,0,0,0.1); color: #615d59;" onmouseover="this.style.borderColor='#0075de';this.style.color='#0075de'" onmouseout="if(!this.classList.contains('selected')){this.style.borderColor='rgba(0,0,0,0.1)';this.style.color='#615d59'}">4 张</button>
+                </div>
+            </div>
+            <!-- Style Cards -->
+            <div class="px-6 pb-5">
+                <div class="font-bold mb-3" style="color: rgba(0,0,0,0.95);">选择风格</div>
+                <div class="flex gap-3 flex-wrap" id="xyModalStyleCards">
+                    <div class="xym-style-card cursor-pointer rounded-xl overflow-hidden border-2 border-transparent hover:border-blue-500 transition-all w-[88px]" onclick="xyModalSelectStyle('线图',this)">
+                        <div class="h-[68px] overflow-hidden"><img src="/static/images/versatile_ape/ui_assets/ui_style_lineart.jpg" class="w-full h-full object-cover" draggable="false"></div>
+                        <div class="text-center text-xs py-1.5 bg-white font-medium" style="color: #615d59; border-top: 1px solid rgba(0,0,0,0.08);">线图</div>
+                    </div>
+                    <div class="xym-style-card cursor-pointer rounded-xl overflow-hidden border-2 border-transparent hover:border-blue-500 transition-all w-[88px]" onclick="xyModalSelectStyle('绘本',this)">
+                        <div class="h-[68px] overflow-hidden"><img src="/static/images/versatile_ape/ui_assets/ui_style_picture_book.jpg" class="w-full h-full object-cover" draggable="false"></div>
+                        <div class="text-center text-xs py-1.5 bg-white font-medium" style="color: #615d59; border-top: 1px solid rgba(0,0,0,0.08);">绘本</div>
+                    </div>
+                    <div class="xym-style-card cursor-pointer rounded-xl overflow-hidden border-2 border-transparent hover:border-blue-500 transition-all w-[88px]" onclick="xyModalSelectStyle('扁平',this)">
+                        <div class="h-[68px] overflow-hidden"><img src="/static/images/versatile_ape/ui_assets/ui_style_flat.jpg" class="w-full h-full object-cover" draggable="false"></div>
+                        <div class="text-center text-xs py-1.5 bg-white font-medium" style="color: #615d59; border-top: 1px solid rgba(0,0,0,0.08);">扁平</div>
+                    </div>
+                    <div class="xym-style-card cursor-pointer rounded-xl overflow-hidden border-2 border-transparent hover:border-blue-500 transition-all w-[88px]" onclick="xyModalSelectStyle('厚涂',this)">
+                        <div class="h-[68px] overflow-hidden"><img src="/static/images/versatile_ape/ui_assets/ui_style_thickpaint.jpg" class="w-full h-full object-cover" draggable="false"></div>
+                        <div class="text-center text-xs py-1.5 bg-white font-medium" style="color: #615d59; border-top: 1px solid rgba(0,0,0,0.08);">厚涂</div>
+                    </div>
+                    <div class="xym-style-card cursor-pointer rounded-xl overflow-hidden border-2 border-transparent hover:border-blue-500 transition-all w-[88px]" onclick="xyModalSelectStyle('3D',this)">
+                        <div class="h-[68px] overflow-hidden"><img src="/static/images/versatile_ape/ui_assets/ui_style_3d.jpg" class="w-full h-full object-cover" draggable="false"></div>
+                        <div class="text-center text-xs py-1.5 bg-white font-medium" style="color: #615d59; border-top: 1px solid rgba(0,0,0,0.08);">3D</div>
+                    </div>
+                </div>
+            </div>
+            <!-- Footer -->
+            <div class="px-6 pb-5 flex justify-end gap-2 pt-4" style="border-top: 1px solid rgba(0,0,0,0.08);">
+                <button onclick="closeXyQuickModal()" class="px-4 py-2 text-sm rounded-xl transition" style="border: 1px solid rgba(0,0,0,0.1); color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''">取消</button>
+                <button onclick="submitXyQuickTask()" class="px-5 py-2 text-sm rounded-xl font-semibold text-white transition" style="background: #0075de;" onmouseover="this.style.background='#005bab'" onmouseout="this.style.background='#0075de'">开始生成</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 设置页：新建IP弹窗 -->
+    <div id="settingsNewIpModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm p-4">
+        <div class="mx-auto max-w-md h-full flex items-center justify-center">
+            <div class="w-full overflow-hidden" style="background: #ffffff; border-radius: 16px; border: 1px solid rgba(0,0,0,0.1); box-shadow: var(--shadow-deep);">
+                <div class="px-5 py-4" style="border-bottom: 1px solid rgba(0,0,0,0.1);">
+                    <h3 class="text-lg font-bold" style="color: rgba(0,0,0,0.95);">新建IP分类</h3>
+                </div>
+                <div class="p-5">
+                    <label class="text-sm" style="color: #615d59;">IP名称</label>
+                    <input id="settingsNewIpInput" type="text" class="mt-1 w-full rounded-lg px-3 py-2 text-sm" style="border: 1px solid rgba(0,0,0,0.1); color: rgba(0,0,0,0.95); outline: none; background: #f6f5f4;" onfocus="this.style.borderColor='#0075de';this.style.background='#ffffff'" onblur="this.style.borderColor='rgba(0,0,0,0.1)';this.style.background='#f6f5f4'" placeholder="例如：阿布">
+                </div>
+                <div class="px-5 py-4 flex justify-end gap-2" style="border-top: 1px solid rgba(0,0,0,0.1);">
+                    <button onclick="closeSettingsNewIpModal()" class="px-4 py-2 rounded-lg text-sm transition" style="border: 1px solid rgba(0,0,0,0.1); color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''">取消</button>
+                    <button onclick="confirmCreateSettingsIp()" class="px-4 py-2 rounded-lg text-white text-sm transition" style="background: #0075de;" onmouseover="this.style.background='#005bab'" onmouseout="this.style.background='#0075de'">创建</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 弹窗：设置 -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-[80] flex items-center justify-center p-4" style="background: rgba(0,0,0,0.4); backdrop-filter: blur(4px);" onclick="closeSettingsModal(event)">
+        <div class="w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden" style="background: #ffffff; border-radius: 16px; border: 1px solid rgba(0,0,0,0.1); box-shadow: var(--shadow-deep);" onclick="event.stopPropagation()">
+            <!-- Modal header -->
+            <div class="flex items-center justify-between px-5 py-4 shrink-0" style="border-bottom: 1px solid rgba(0,0,0,0.1);">
+                <h2 class="text-base font-semibold" style="color: rgba(0,0,0,0.95);">设置</h2>
+                <button onclick="closeSettingsModal()" class="text-2xl leading-none transition" style="color: #a39e98; background: none; border: none; cursor: pointer;" onmouseover="this.style.color='rgba(0,0,0,0.95)'" onmouseout="this.style.color='#a39e98'">×</button>
+            </div>
+            <!-- Modal body -->
+            <div class="flex-1 overflow-y-auto p-5">
+                <div class="flex gap-2 mb-5 pb-4" style="border-bottom: 1px solid rgba(0,0,0,0.08);" id="settingsSceneTabs"></div>
+                <div class="grid gap-5" style="grid-template-columns: 220px 1fr;">
+                    <aside class="rounded-xl p-3 min-h-[480px]" style="border: 1px solid rgba(0,0,0,0.1); background: rgba(246,245,244,0.7);">
+                        <div id="settingsTree" class="text-sm"></div>
+                    </aside>
+                    <section class="rounded-xl p-4 min-h-[480px] flex flex-col" style="border: 1px solid rgba(0,0,0,0.1);">
+                        <div class="rounded-xl p-4 mb-4" style="border: 1px solid rgba(0,0,0,0.1);">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="text-base font-semibold" style="color: rgba(0,0,0,0.95);">参考图管理</h3>
+                            </div>
+                            <div class="flex items-center gap-2 mb-3 flex-wrap">
+                                <button onclick="openSettingsUpload()" class="w-7 h-7 rounded transition flex items-center justify-center" style="background: rgba(0,0,0,0.05); color: #615d59;" onmouseover="this.style.background='rgba(0,0,0,0.08)'" onmouseout="this.style.background='rgba(0,0,0,0.05)'" title="继续上传"><i class="fa-solid fa-arrow-up-from-bracket text-xs"></i></button>
+                                <button onclick="openGalleryPicker(null, 'settings')" class="w-7 h-7 rounded transition flex items-center justify-center" style="background: rgba(0,0,0,0.05); color: #615d59;" onmouseover="this.style.background='rgba(0,0,0,0.08)'" onmouseout="this.style.background='rgba(0,0,0,0.05)'" title="打开图库"><i class="fa-solid fa-images text-xs"></i></button>
+                            </div>
+                            <div id="settingsImageEmpty" class="hidden rounded-xl p-8 text-center text-sm mb-3" style="border: 1px dashed rgba(0,0,0,0.15); color: #a39e98;">
+                                当前分类暂无参考图，点击「继续上传」或「打开图库」补充素材。
+                            </div>
+                            <div id="settingsImageGrid" class="grid gap-3 grid-cols-2 md:grid-cols-3 lg:grid-cols-4"></div>
+                        </div>
+                        <div class="rounded-xl p-4 mb-4" style="border: 1px solid rgba(0,0,0,0.1);">
+                            <div class="flex items-center justify-between mb-2">
+                                <h3 class="text-base font-semibold" style="color: rgba(0,0,0,0.95);">默认关联提示词</h3>
+                                <div class="text-xs" style="color: #615d59;">编辑后自动保存并同步到对应配置页默认值</div>
+                            </div>
+                            <textarea id="settingsPromptInput" class="w-full min-h-[140px] rounded-lg p-3 text-sm" style="border: 1px solid rgba(0,0,0,0.1); color: rgba(0,0,0,0.95); outline: none; background: #f6f5f4; font-family: inherit;" onfocus="this.style.borderColor='#0075de';this.style.background='#ffffff'" onblur="this.style.borderColor='rgba(0,0,0,0.1)';this.style.background='#f6f5f4'" placeholder="请输入当前业务场景 + 配置维度 + IP角色 的默认提示词" oninput="handleSettingsPromptInput()"></textarea>
+                        </div>
+                        <div class="flex justify-end mt-auto">
+                            <button onclick="saveSettingsPanel()" class="px-4 py-1.5 text-sm rounded-lg text-white transition flex items-center gap-1.5" style="background: #0075de;" onmouseover="this.style.background='#005bab'" onmouseout="this.style.background='#0075de'">
+                                <i class="fa-solid fa-floppy-disk text-xs"></i> 保存
+                            </button>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 人设参考菜单（内容由JS动态填充） -->
+    <div id="characterMenu" class="hidden fixed rounded-lg z-40 p-3" style="min-width: 120px; background: #ffffff; border: 1px solid rgba(0,0,0,0.1); box-shadow: var(--shadow-card);" onmouseenter="cancelHideCharacterMenu()" onmouseleave="scheduleHideCharacterMenu('character')"></div>
+    <!-- 风格参考菜单（内容由JS动态填充） -->
+    <div id="styleMenu" class="hidden fixed rounded-lg z-40 p-3" style="min-width: 150px; background: #ffffff; border: 1px solid rgba(0,0,0,0.1); box-shadow: var(--shadow-card);" onmouseenter="cancelHideStyleMenu()" onmouseleave="scheduleHideStyleMenu()"></div>
+
+    <!-- 表情动态：快速修改弹窗 -->
+    <div id="bqEditModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm p-4" onclick="bqCloseEditModal()">
+        <div class="mx-auto max-w-lg h-full flex items-center justify-center">
+            <div class="w-full max-h-[85vh] overflow-hidden flex flex-col" style="background: #ffffff; border-radius: 16px; border: 1px solid rgba(0,0,0,0.1); box-shadow: var(--shadow-deep);" onclick="event.stopPropagation()">
+                <div class="px-5 py-4 flex items-center justify-between shrink-0" style="border-bottom: 1px solid rgba(0,0,0,0.1);">
+                    <h3 id="bqEditModalTitle" class="text-lg font-bold" style="color: rgba(0,0,0,0.95);">重新编辑</h3>
+                    <button onclick="bqCloseEditModal()" class="text-2xl leading-none transition" style="color: #a39e98;" onmouseover="this.style.color='rgba(0,0,0,0.95)'" onmouseout="this.style.color='#a39e98'">&times;</button>
+                </div>
+                <div id="bqEditModalContent" class="p-5 overflow-y-auto flex-1"></div>
+                <div class="px-5 py-4 flex justify-end gap-2 shrink-0" style="border-top: 1px solid rgba(0,0,0,0.1);">
+                    <button onclick="bqCloseEditModal()" class="px-4 py-2 rounded-lg text-sm transition" style="border: 1px solid rgba(0,0,0,0.1); color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''">取消</button>
+                    <button id="bqEditModalConfirmBtn" onclick="bqConfirmEdit()" class="px-4 py-2 rounded-lg text-white text-sm font-medium transition" style="background: #0075de;" onmouseover="this.style.background='#005bab'" onmouseout="this.style.background='#0075de'">确认重新编辑</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="bqDetailEditModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm p-4" onclick="bqCloseDetailEditModal()">
+        <div class="mx-auto max-w-lg h-full flex items-center justify-center">
+            <div class="w-full max-h-[85vh] overflow-hidden flex flex-col" style="background: #ffffff; border-radius: 16px; border: 1px solid rgba(0,0,0,0.1); box-shadow: var(--shadow-deep);" onclick="event.stopPropagation()">
+                <div class="px-5 py-4 flex items-center justify-between shrink-0" style="border-bottom: 1px solid rgba(0,0,0,0.1);">
+                    <h3 class="text-lg font-bold" style="color: rgba(0,0,0,0.95);">细节修改</h3>
+                    <button onclick="bqCloseDetailEditModal()" class="text-2xl leading-none transition" style="color: #a39e98;" onmouseover="this.style.color='rgba(0,0,0,0.95)'" onmouseout="this.style.color='#a39e98'">&times;</button>
+                </div>
+                <div class="p-5 overflow-y-auto flex-1">
+                    <div id="bqDetailEditPreview" class="flex gap-4 mb-4"></div>
+                    <div class="text-sm font-medium mb-2" style="color: #615d59;">提示词描述修改</div>
+                    <textarea id="bqDetailEditPrompt" class="w-full rounded-lg p-3 text-sm h-28 resize-none" style="background: #f6f5f4; border: 1px solid rgba(0,0,0,0.1); color: rgba(0,0,0,0.95); outline: none; font-family: inherit;" onfocus="this.style.borderColor='#0075de';this.style.background='#ffffff'" onblur="this.style.borderColor='rgba(0,0,0,0.1)';this.style.background='#f6f5f4'" placeholder="输入你要补充的细节修改描述，例如：眼睛更大一些、表情更开心、动作更自然……"></textarea>
+                </div>
+                <div class="px-5 py-4 flex justify-end gap-2 shrink-0" style="border-top: 1px solid rgba(0,0,0,0.1);">
+                    <button onclick="bqCloseDetailEditModal()" class="px-4 py-2 rounded-lg text-sm transition" style="border: 1px solid rgba(0,0,0,0.1); color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''">取消</button>
+                    <button id="bqDetailEditConfirmBtn" onclick="bqConfirmDetailEdit()" class="px-4 py-2 rounded-lg text-white text-sm font-medium transition" style="background: #0075de;" onmouseover="this.style.background='#005bab'" onmouseout="this.style.background='#0075de'">确认细节修改</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+    <script src="/static/script.js"></script>
+    <script src="/static/pages.js"></script>
+    <script src="/static/pages-biaoqing.js"></script>
+
+    <!-- 弹窗：批量删除确认 -->
+    <div id="batchDeleteGalleryModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(0,0,0,0.4); backdrop-filter: blur(4px);" onclick="closeBatchDeleteGalleryModal()">
+        <div class="w-full max-w-xs p-6 flex flex-col items-center gap-4" style="background: #ffffff; border-radius: 16px; border: 1px solid rgba(0,0,0,0.1); box-shadow: var(--shadow-deep);" onclick="event.stopPropagation()">
+            <div class="w-12 h-12 rounded-full flex items-center justify-center" style="background: #fff0f0;">
+                <i class="fa-solid fa-trash text-xl" style="color: #dd5b00;"></i>
+            </div>
+            <div class="text-center">
+                <div class="font-semibold mb-1" style="font-size: 15px; color: rgba(0,0,0,0.95);">删除所选图片</div>
+                <div id="batchDeleteGalleryCount" class="text-sm" style="color: #a39e98;"></div>
+            </div>
+            <div class="flex gap-3 w-full mt-1">
+                <button onclick="closeBatchDeleteGalleryModal()" class="flex-1 px-4 py-2 text-sm transition btn-secondary" style="border-radius: 8px; font-size: 14px;">取消</button>
+                <button onclick="confirmBatchDeleteGallery()" class="flex-1 px-4 py-2 text-sm text-white transition btn-primary" style="background: #dd5b00; border-radius: 8px; font-size: 14px;" onmouseover="this.style.background='#b84e00'" onmouseout="this.style.background='#dd5b00'">删除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 弹窗：批量下载确认 -->
+    <div id="batchDownloadGalleryModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(0,0,0,0.4); backdrop-filter: blur(4px);" onclick="closeBatchDownloadGalleryModal()">
+        <div class="w-full max-w-xs p-6 flex flex-col items-center gap-4" style="background: #ffffff; border-radius: 16px; border: 1px solid rgba(0,0,0,0.1); box-shadow: var(--shadow-deep);" onclick="event.stopPropagation()">
+            <div class="w-12 h-12 rounded-full flex items-center justify-center" style="background: #f0f7ff;">
+                <i class="fa-solid fa-download text-xl" style="color: #0075de;"></i>
+            </div>
+            <div class="text-center">
+                <div class="font-semibold mb-1" style="font-size: 15px; color: rgba(0,0,0,0.95);">下载所选图片</div>
+                <div id="batchDownloadGalleryCount" class="text-sm" style="color: #a39e98;"></div>
+            </div>
+            <div class="flex gap-3 w-full mt-1">
+                <button onclick="closeBatchDownloadGalleryModal()" class="flex-1 px-4 py-2 text-sm transition btn-secondary" style="border-radius: 8px; font-size: 14px;">取消</button>
+                <button onclick="confirmBatchDownloadGallery()" class="flex-1 px-4 py-2 text-sm text-white transition btn-primary" style="background: #0075de; border-radius: 8px; font-size: 14px;" onmouseover="this.style.background='#005bab'" onmouseout="this.style.background='#0075de'">下载</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 弹窗：图库选择器（任务行使用） -->
+    <div id="galleryPickerModal" class="hidden fixed inset-0 z-[110] flex items-center justify-center p-4" style="background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);" onclick="closeGalleryPicker()">
+        <div class="w-full max-w-3xl flex flex-col overflow-hidden" style="max-height: 85vh; background: #ffffff; border-radius: 16px; border: 1px solid rgba(0,0,0,0.1); box-shadow: var(--shadow-deep);" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between px-5 py-4 shrink-0" style="border-bottom: 1px solid rgba(0,0,0,0.1);">
+                <h3 id="galleryPickerTitle" class="text-base font-semibold" style="color: rgba(0,0,0,0.95);">从图库选择</h3>
+                <button onclick="closeGalleryPicker()" class="text-2xl leading-none transition" style="color: #a39e98; background: none; border: none; cursor: pointer;" onmouseover="this.style.color='rgba(0,0,0,0.95)'" onmouseout="this.style.color='#a39e98'">×</button>
+            </div>
+            <div class="overflow-y-auto p-4 flex-1">
+                <div id="galleryPickerGrid" class="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></div>
+                <div id="galleryPickerEmpty" class="hidden py-12 text-center text-sm" style="color: #a39e98;">图库中暂无图片，请先上传或生成图片</div>
+            </div>
+            <div class="px-5 py-4 flex items-center justify-between shrink-0" style="border-top: 1px solid rgba(0,0,0,0.1);">
+                <span id="galleryPickerSelectedCount" class="text-sm" style="color: #a39e98;">未选择</span>
+                <div class="flex gap-2">
+                    <button onclick="closeGalleryPicker()" class="px-4 py-2 rounded-lg text-sm transition" style="border: 1px solid rgba(0,0,0,0.1); color: #615d59;" onmouseover="this.style.background='#f6f5f4'" onmouseout="this.style.background=''">取消</button>
+                    <button onclick="confirmGalleryPickerSelection()" class="px-4 py-2 rounded-lg text-white text-sm transition" style="background: #0075de;" onmouseover="this.style.background='#005bab'" onmouseout="this.style.background='#0075de'">确定</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 浮动按钮：问题反馈 -->
+    <a href="https://shimo.zhenguanyu.com/sheets/3JWpxZNj8LQ9SwGm/MODOC" target="_blank" rel="noopener noreferrer"
+        style="position: fixed; bottom: 64px; right: 24px; z-index: 9999; background: rgba(0,0,0,0.18); color: #ffffff; border-radius: 10px; padding: 10px 18px; font-size: 13px; font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 6px; transition: background 0.15s, transform 0.1s;"
+        onmouseover="this.style.background='#f97316';this.style.transform='scale(1.04)'"
+        onmouseout="this.style.background='rgba(0,0,0,0.18)';this.style.transform='scale(1)'">
+        <i class="fa-regular fa-comment-dots" style="font-size: 14px;"></i>
+        问题反馈
+    </a>
+
+    <script>
+    (function () {
+        var _drawerOpen = false;
+        setTimeout(function () {
+            var saved = localStorage.getItem('shimoApiToken');
+            if (saved) { var inp = document.getElementById('shimo-token-input'); if (inp) inp.value = saved; }
+        }, 0);
+        window.shimoToggleDrawer = function () {
+            _drawerOpen = !_drawerOpen;
+            var drawer = document.getElementById('shimo-token-drawer');
+            var icon = document.getElementById('shimo-token-toggle-icon');
+            if (_drawerOpen) {
+                drawer.style.transform = 'translateX(0)'; drawer.style.opacity = '1'; drawer.style.pointerEvents = '';
+                if (icon) icon.className = 'fa-solid fa-chevron-right';
+                setTimeout(function () { var inp = document.getElementById('shimo-token-input'); if (inp) inp.focus(); }, 230);
+            } else {
+                drawer.style.transform = 'translateX(12px)'; drawer.style.opacity = '0'; drawer.style.pointerEvents = 'none';
+                if (icon) icon.className = 'fa-solid fa-chevron-left';
+            }
+        };
+        document.addEventListener('click', function (e) {
+            if (!_drawerOpen) return;
+            var wrap = document.getElementById('shimo-import-wrap');
+            if (wrap && !wrap.contains(e.target)) window.shimoToggleDrawer();
+        });
+        window.shimoSaveToken = function (val) {
+            val = (val || '').trim();
+            if (val) localStorage.setItem('shimoApiToken', val); else localStorage.removeItem('shimoApiToken');
+        };
+        function _getToken() {
+            var inp = document.getElementById('shimo-token-input');
+            return (inp ? inp.value.trim() : '') || localStorage.getItem('shimoApiToken') || '';
+        }
+        function _extractShimoInfo(url) {
+            // 匹配任意石墨域名（shimo.im、shimo.zhenguanyu.com 等企业私有域名）
+            var m = url.match(/^(https?:\/\/[\w.-]*shimo[\w.-]*\.(?:com|cn|im|net))\/(?:sheets|spreadsheets|docs|sheet)\/([A-Za-z0-9_-]+)/);
+            if (!m) return null;
+            return { baseUrl: m[1], fileId: m[2] };
+        }
+        function _extractFileId(url) {
+            var info = _extractShimoInfo(url);
+            return info ? info.fileId : null;
+        }
+        function _parseCellText(cell) {
+            if (cell == null) return '';
+            if (typeof cell === 'string') return cell.trim();
+            if (typeof cell === 'number') return String(cell).trim();
+            if (typeof cell === 'object') return ((cell.value || cell.text || cell.v || cell.formattedValue || '') + '').trim();
+            return '';
+        }
+        function _parseCellImageUrl(cell) {
+            if (!cell) return null;
+            function _findUrl(obj, depth) {
+                if (depth > 10 || obj == null) return null;
+                if (typeof obj === 'string') {
+                    var s = obj.trim();
+                    if (/^https?:\/\//.test(s)) return s;
+                    var fm = s.match(/=IMAGE\(\s*["']([^"']+)["']/i);
+                    if (fm) return fm[1];
+                    if (/^https?:\/\\\//.test(s)) return s.replace(/\\\//g, '/');
+                    var em = s.match(/https?:\/\/[^\s"'<>\\]{8,}/);
+                    if (em) return em[0].replace(/\\\//g, '/');
+                    return null;
+                }
+                if (typeof obj !== 'object') return null;
+                if (Array.isArray(obj)) {
+                    for (var i = 0; i < obj.length; i++) {
+                        var r = _findUrl(obj[i], depth + 1);
+                        if (r) return r;
+                    }
+                    return null;
+                }
+                var priorityKeys = ['src', 'url', 'imageUrl', 'imgUrl', 'image', 'img',
+                                    'href', 'downloadUrl', 'previewUrl', 'attachUrl',
+                                    'hyperlink', 'link', 'imageHref', 'value', 'formula', 'content', 'text'];
+                for (var pi = 0; pi < priorityKeys.length; pi++) {
+                    if (obj[priorityKeys[pi]] != null) {
+                        var r2 = _findUrl(obj[priorityKeys[pi]], depth + 1);
+                        if (r2) return r2;
+                    }
+                }
+                for (var key in obj) {
+                    if (priorityKeys.indexOf(key) === -1) {
+                        var r3 = _findUrl(obj[key], depth + 1);
+                        if (r3) return r3;
+                    }
+                }
+                return null;
+            }
+            var found = _findUrl(cell, 0);
+            if (!found) {
+                console.log('[ShimoImport] D列cell未匹配到图片URL，原始数据:', JSON.stringify(cell));
+            }
+            return found;
+        }
+        window.shimoImport = async function () {
+            var urlInput = document.getElementById('shimo-url-input');
+            var btn = document.getElementById('shimo-import-btn');
+            var sheetUrl = urlInput ? urlInput.value.trim() : '';
+            var token = _getToken();
+            if (!sheetUrl) { showToast('请先填写石墨表格链接'); if (urlInput) urlInput.focus(); return; }
+            if (!token) { if (!_drawerOpen) window.shimoToggleDrawer(); showToast('请先输入您的石墨 Token'); return; }
+            var shimoInfo = _extractShimoInfo(sheetUrl);
+            if (!shimoInfo) { showToast('请检查石墨表格链接是否正确'); return; }
+            var fileId = shimoInfo.fileId;
+            var baseUrl = shimoInfo.baseUrl;
+            btn.disabled = true; var origLabel = btn.textContent; btn.textContent = '正在解析表格...';
+            try {
+                // 使用 /api/sas/files/{id}/sheets/values，Authorization 为 raw token
+                var cellsResp = await fetch(
+                    '/api/shimo-proxy?base_url=' + encodeURIComponent(baseUrl) +
+                    '&file_id=' + encodeURIComponent(fileId) +
+                    '&range=' + encodeURIComponent('C4:D100') +
+                    '&token=' + encodeURIComponent(token)
+                );
+                var cellsBody = {};
+                try { cellsBody = await cellsResp.json(); } catch(e) {}
+                if (cellsResp.status === 401 || cellsResp.status === 403 ||
+                    cellsBody.error === 'unauthorized') {
+                    showToast('您的石墨 Token 无效或已过期'); if (!_drawerOpen) window.shimoToggleDrawer(); return;
+                }
+                if (!cellsResp.ok) {
+                    var errDetail = cellsBody.message || cellsBody.error || cellsResp.status;
+                    showToast('读取表格内容失败：' + errDetail); return;
+                }
+                var rawContentImages = Array.isArray(cellsBody.contentImages) ? cellsBody.contentImages : [];
+                var contentImages = rawContentImages.filter(function(url) {
+                    if (!url || typeof url !== 'string') return false;
+                    if (/\.(jpg|jpeg|png|gif|webp|bmp|svg)(\?[^\"]*)?$/i.test(url.split('?')[0])) return true;
+                    if (/shimo\.(im|com|cn)|cdn\.shimo|uploader\.shimo/i.test(url)) return true;
+                    try { if (new URL(url).hostname === new URL(baseUrl).hostname) return true; } catch(e) {}
+                    return false;
+                });
+                if (cellsBody._debug) {
+                    var dbg = cellsBody._debug;
+                    console.group('%c[ShimoImport 诊断]', 'color:#0075de;font-weight:bold');
+                    console.log('全部Sheet名称:', dbg.allSheets, '  当前Sheet:', dbg.sheetName);
+                    console.log('content总长度:', dbg.contentLength, '  content片段:', dbg.contentSample);
+                    console.log('D列前8行原始数据 (dCellsSample):', JSON.stringify(dbg.dCellsSample, null, 2));
+                    console.log('精准行列映射 (rowImages):', dbg.rowImages);
+                    console.log('找到的图片URL数量:', dbg.contentImagesCount, '  全部URL:', dbg.contentImagesAll);
+                    if (dbg.htmlSample) console.log('HTML导出片段 (htmlSample):', dbg.htmlSample);
+                    console.log('浮动图片接口尝试结果 (floatApiResults):');
+                    if (dbg.floatApiResults) {
+                        Object.entries(dbg.floatApiResults).forEach(function(kv) {
+                            var color = (typeof kv[1] === 'string' && kv[1].startsWith('200')) ? '#22a722' : '#999';
+                            console.log('%c  ' + kv[0] + '  →  ' + kv[1], 'color:' + color);
+                        });
+                    }
+                    console.groupEnd();
+                }
+                var _ri = cellsBody.rowImages;
+                var rowImagesMap = (_ri && typeof _ri === 'object' && Object.keys(_ri).length > 0) ? _ri : null;
+                console.log('[ShimoImport] rowImagesMap:', rowImagesMap);
+                console.log('[ShimoImport] cellsBody.values (raw):', JSON.stringify(cellsBody.values).slice(0, 300));
+                console.log('[ShimoImport] contentImages after filter:', contentImages.length, '(raw:', rawContentImages.length, ')', contentImages.slice(0,3));
+                var _v = cellsBody.values;
+                var rawRows = Array.isArray(_v) ? _v
+                    : (_v && Array.isArray(_v.values)) ? _v.values
+                    : (_v && _v.data && Array.isArray(_v.data)) ? _v.data
+                    : (_v && _v.data && Array.isArray(_v.data.values)) ? _v.data.values
+                    : (cellsBody.data && Array.isArray(cellsBody.data)) ? cellsBody.data
+                    : [];
+                console.log('[ShimoImport] rawRows:', rawRows.length, '  contentImages:', contentImages.length, contentImages.slice(0,3));
+                console.log('[ShimoImport] contentImages=' + contentImages.length + ' rowImagesMap=' + (rowImagesMap ? 'YES(' + Object.keys(rowImagesMap).length + ')' : 'null'));
+                var requirements = [];
+                var dataRowIdx = 0;
+                var imgFlatIdx = 0;
+                for (var i = 0; i < rawRows.length; i++) {
+                    var row = rawRows[i]; if (!row) continue;
+                    var cCell = Array.isArray(row) ? row[0] : (row.c || row.C);
+                    var dCell = Array.isArray(row) ? row[1] : (row.d || row.D);
+                    var text = _parseCellText(cCell); if (!text) continue;
+                    var imgUrl = _parseCellImageUrl(dCell);
+                    if (!imgUrl && rowImagesMap) {
+                        var mapped = rowImagesMap[dataRowIdx] || rowImagesMap[String(dataRowIdx)];
+                        if (mapped) imgUrl = mapped;
+                    }
+                    if (!imgUrl && !rowImagesMap && imgFlatIdx < contentImages.length) {
+                        imgUrl = contentImages[imgFlatIdx++];
+                    }
+                    dataRowIdx++;
+                    requirements.push({ text: text, imgUrl: imgUrl });
+                }
+                if (!requirements.length) { showToast('未提取到有效需求，请检查表格 C4 起是否有内容'); return; }
+                var existingRows = document.querySelectorAll('.task-row');
+                var hasContent = Array.from(existingRows).some(function (r) {
+                    var p = r.querySelector && r.querySelector('.prompt-input'); return p && p.value.trim();
+                });
+                if (hasContent && typeof saveToDraft === 'function') saveToDraft();
+                if (typeof pendingSetupTimeouts !== 'undefined') {
+                    pendingSetupTimeouts.forEach(function (id) { clearTimeout(id); }); pendingSetupTimeouts = [];
+                }
+                document.getElementById('taskContainer').innerHTML = '';
+                if (typeof taskCounter !== 'undefined') taskCounter = 0;
+                var emptyTip = document.getElementById('emptyTip'); if (emptyTip) emptyTip.style.display = 'none';
+                for (var j = 0; j < requirements.length; j++) {
+                    createTaskRow(requirements[j].text, requirements[j].imgUrl ? [requirements[j].imgUrl] : []);
+                }
+                if (typeof checkGenerateButton === 'function') checkGenerateButton();
+                var imgCount = requirements.filter(function(r){ return r.imgUrl; }).length;
+                var toastMsg = '已成功导入 ' + requirements.length + ' 条需求';
+                if (imgCount > 0) {
+                    toastMsg += '，含 ' + imgCount + ' 张参考图';
+                } else {
+                    toastMsg += '（未提取到图片，请查看控制台诊断信息）';
+                    console.warn('[ShimoImport] 未提取到任何图片。请打开 DevTools → Console，查看上方 [ShimoImport 诊断] 分组，将 dCellsSample 和 contentSample 截图发给开发者。');
+                }
+                showToast(toastMsg);
+            } catch (err) {
+                console.error('[ShimoImport]', err);
+                var errMsg = '导入失败，请检查链接和 Token 后重试';
+                if (err && /fetch|network|Failed to fetch|CORS/i.test(err.message || '')) errMsg = '网络请求失败（可能存在跨域限制），请刷新后重试';
+                showToast(errMsg);
+            } finally { btn.disabled = false; btn.textContent = origLabel; }
+        };
+    })();
+    </script>
+
+</body>
+</html>
